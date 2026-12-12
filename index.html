@@ -11,77 +11,159 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Lexend:wght@400;500&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Figtree:wght@400;500;600&display=swap">
 <style>
 :root {
-  --bg: #f3f6f8; --surface: #ffffff; --ink: #142028; --muted: #5b6b76; --line: #d9e1e6;
+  --bg: #eef1f4; --dot: #d3dbe2; --surface: #ffffff; --surface-2: #f5f8fa;
+  --ink: #14202a; --muted: #5d6e7a; --line: #dbe2e8;
   --accent: #0b7a75; --accent-ink: #ffffff;
-  --bug: #c2412d; --suggestion: #b87a14; --compliment: #1f8a4c; --autre: #5b6b76;
-  --font-display: "Sora", "Segoe UI", system-ui, sans-serif;
-  --font-body: "Lexend", "Segoe UI", system-ui, sans-serif;
+  --bug: #c2412d; --suggestion: #a96d0c; --compliment: #1f8a4c; --autre: #5d6e7a;
+  --shadow: 0 1px 0 rgba(20,32,42,.04), 0 6px 18px -10px rgba(20,32,42,.25);
+  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Figtree", "Segoe UI", system-ui, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0c1419; --surface: #131f26; --ink: #e4edf1; --muted: #93a6b1; --line: #24343e;
+    --bg: #0c1419; --dot: #1a2832; --surface: #131f26; --surface-2: #182630;
+    --ink: #e4edf1; --muted: #93a6b1; --line: #24343e;
     --accent: #3cc0b8; --accent-ink: #0c1419;
     --bug: #f07a63; --suggestion: #f0b55a; --compliment: #4cc983; --autre: #93a6b1;
+    --shadow: 0 8px 22px -14px rgba(0,0,0,.8);
   }
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { margin: 0; height: 100%; }
-body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.55; }
-h1, h2 { font-family: var(--font-display); margin: 0; line-height: 1.2; }
+body {
+  background-color: var(--bg);
+  background-image: radial-gradient(var(--dot) 1px, transparent 1.4px);
+  background-size: 20px 20px;
+  color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2 { font-family: var(--font-display); margin: 0; line-height: 1.15; letter-spacing: -0.01em; }
 button, input { font: inherit; color: inherit; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+svg { display: block; }
 
-.btn { border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 500; cursor: pointer; background: var(--accent); color: var(--accent-ink); }
-.btn.ghost { background: transparent; border: 1px solid var(--line); color: var(--ink); }
+.btn { border: 0; border-radius: 11px; padding: 11px 18px; font-weight: 600; cursor: pointer; background: var(--accent); color: var(--accent-ink); transition: transform .12s ease, filter .12s ease; }
+.btn:active { transform: scale(.97); }
 .btn:disabled { opacity: .55; cursor: progress; }
-.field { display: block; margin-bottom: 14px; font-size: 0.88rem; color: var(--muted); }
-.field input { display: block; width: 100%; margin-top: 4px; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--bg); color: var(--ink); }
+.btn.ghost { background: var(--surface); border: 1px solid var(--line); color: var(--ink); }
+.icon-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 40px; min-width: 40px; padding: 0 12px; border-radius: 11px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; font-weight: 500; font-size: 0.88rem; }
+.icon-btn svg { width: 18px; height: 18px; }
+.icon-btn:active { transform: scale(.96); }
+.icon-btn.spin svg { animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.field { display: block; margin-bottom: 14px; font-size: 0.88rem; font-weight: 500; color: var(--muted); }
+.field input { display: block; width: 100%; margin-top: 6px; border: 1px solid var(--line); border-radius: 11px; padding: 12px 14px; background: var(--surface-2); color: var(--ink); font-size: 1rem; }
+.field input:focus { border-color: var(--accent); }
+
+/* Logo fait main : un chevron et un trait de curseur */
+.mark { width: 38px; height: 38px; border-radius: 11px; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; flex: none; }
+.mark svg { width: 22px; height: 22px; }
 
 /* Connexion */
 .login { min-height: 100%; display: grid; place-items: center; padding: 24px; }
-.login-card { width: min(420px, 100%); background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 24px; }
-.login-card h1 { font-size: 1.5rem; margin-bottom: 4px; }
-.login-card p { color: var(--muted); margin: 0 0 18px; }
+.login-card { width: min(410px, 100%); background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 28px 24px 24px; box-shadow: var(--shadow); }
+.login-card .mark { width: 48px; height: 48px; border-radius: 14px; margin-bottom: 18px; }
+.login-card .mark svg { width: 28px; height: 28px; }
+.login-card h1 { font-size: 1.75rem; margin-bottom: 6px; }
+.login-card > p { color: var(--muted); margin: 0 0 22px; }
+.login-card .btn { width: 100%; }
 .msg { min-height: 1.4em; font-size: 0.9rem; margin: 0 0 10px; }
 .msg.ko { color: var(--bug); }
-details.help { margin-top: 18px; font-size: 0.85rem; color: var(--muted); }
-details.help summary { cursor: pointer; }
-details.help pre { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px; overflow-x: auto; white-space: pre-wrap; font-size: 0.8rem; color: var(--ink); }
+details.help { margin-top: 20px; padding-top: 16px; border-top: 1px dashed var(--line); font-size: 0.85rem; color: var(--muted); }
+details.help summary { cursor: pointer; font-weight: 500; color: var(--ink); }
+details.help p { margin: 10px 0 6px; }
+details.help pre { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; overflow-x: auto; white-space: pre-wrap; font-size: 0.78rem; color: var(--ink); margin: 0 0 6px; }
 
 /* Application */
-.app { height: 100%; display: grid; grid-template-rows: auto 1fr auto; max-width: 860px; margin: 0 auto; }
-.top { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 12px; }
-.top h1 { font-size: 1.25rem; }
+.app { height: 100%; display: grid; grid-template-rows: auto 1fr auto; max-width: 760px; margin: 0 auto; }
+.top { display: flex; align-items: center; gap: 12px; padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 10px; }
+.top .brand { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; }
+.top h1 { font-size: 1.35rem; }
+.top .sub { color: var(--muted); font-size: 0.8rem; margin-top: 1px; }
 .top .actions { display: flex; gap: 8px; }
-.top .btn { padding: 8px 12px; font-size: 0.88rem; }
-main { overflow-y: auto; padding: 4px 16px 20px; }
-.hint { color: var(--muted); font-size: 0.85rem; margin: 0 0 12px; }
-.empty { text-align: center; color: var(--muted); padding: 48px 12px; }
-.list { display: grid; gap: 10px; }
-.item { background: var(--surface); border: 1px solid var(--line); border-left: 5px solid var(--c); border-radius: 12px; padding: 12px 14px; }
-.item p { margin: 0 0 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
-.meta { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 0.8rem; color: var(--muted); }
-.meta b { font-weight: 500; color: var(--ink); }
+main { overflow-y: auto; padding: 6px 16px 24px; scroll-behavior: smooth; }
+.hint { color: var(--muted); font-size: 0.85rem; margin: 6px 2px 12px; }
+.empty { text-align: center; color: var(--muted); padding: 56px 12px; }
+.empty b { display: block; font-family: var(--font-display); font-size: 1.15rem; color: var(--ink); margin-bottom: 4px; }
+.list { display: grid; gap: 12px; }
 
-/* Menus */
-nav.tabs { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--surface); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px); }
-.tab { background: none; border: 0; padding: 10px 4px 9px; cursor: pointer; display: grid; justify-items: center; gap: 2px; color: var(--muted); border-top: 3px solid transparent; }
-.tab .n { font-family: var(--font-display); font-size: 1.15rem; color: var(--ink); }
-.tab .l { font-size: 0.82rem; }
-.tab[aria-selected="true"] { color: var(--ink); border-top-color: var(--c); }
-.tab[aria-selected="true"] .l { font-weight: 500; }
+/* Carte d'un message */
+.item { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px 12px; box-shadow: var(--shadow); transition: opacity .22s ease, transform .22s ease; }
+.item.leaving { opacity: 0; transform: translateX(28px); }
+.who { display: flex; align-items: center; gap: 12px; }
+.avatar { width: 40px; height: 40px; border-radius: 50%; flex: none; display: grid; place-items: center; font-family: var(--font-display); font-weight: 700; font-size: 1.05rem; color: var(--c); background: color-mix(in srgb, var(--c) 15%, var(--surface)); }
+.who .id { min-width: 0; flex: 1; }
+.who .name { display: block; font-weight: 600; overflow-wrap: anywhere; color: var(--ink); text-decoration: none; }
+a.name { text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--ink) 25%, transparent); text-underline-offset: 3px; }
+.who .name.none { font-weight: 400; color: var(--muted); font-style: italic; }
+.who time { display: block; font-size: 0.8rem; color: var(--muted); }
+.copy { flex: none; width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); display: grid; place-items: center; cursor: pointer; color: var(--muted); }
+.copy svg { width: 17px; height: 17px; }
+.copy.done { color: var(--compliment); border-color: var(--compliment); }
+.body { margin: 12px 0 12px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 1rem; line-height: 1.6; }
+.foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding-top: 10px; border-top: 1px dashed var(--line); }
+.lesson { font-size: 0.82rem; color: var(--muted); min-width: 0; overflow-wrap: anywhere; }
+.lesson b { font-weight: 600; color: var(--ink); }
+.chip { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; min-height: 34px; padding: 0 10px 0 12px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--c) 40%, var(--line)); background: color-mix(in srgb, var(--c) 12%, var(--surface)); color: var(--c); font-weight: 600; font-size: 0.85rem; cursor: pointer; }
+.chip svg { width: 14px; height: 14px; transition: transform .18s ease; }
+.chip[aria-expanded="true"] svg { transform: rotate(180deg); }
+.picker { margin-top: 10px; padding: 10px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--line); }
+.picker p { margin: 0 0 8px; font-size: 0.82rem; color: var(--muted); }
+.picker .opts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.opt { display: flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 12px; border-radius: 11px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; font-weight: 500; text-align: left; }
+.opt i { width: 10px; height: 10px; border-radius: 50%; background: var(--c); flex: none; }
+.opt[aria-current="true"] { border-color: var(--c); background: color-mix(in srgb, var(--c) 12%, var(--surface)); cursor: default; }
+.opt[aria-current="true"]::after { content: "actuelle"; margin-left: auto; font-size: 0.75rem; color: var(--muted); font-weight: 400; }
+.opt:not([aria-current="true"]):active { transform: scale(.97); }
+
+.acts { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+.acts .chip { margin-left: 0; }
+.chip.plain { --c: var(--accent); }
+.bubble { margin-top: 12px; padding: 10px 12px; border-radius: 14px 14px 14px 4px; background: color-mix(in srgb, var(--accent) 12%, var(--surface)); border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line)); }
+.bubble small { display: block; color: var(--muted); font-size: 0.78rem; margin-bottom: 4px; }
+.bubble p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.composer { margin-top: 12px; }
+.composer textarea { display: block; width: 100%; min-height: 96px; resize: vertical; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--surface-2); color: var(--ink); font: inherit; font-size: 1rem; }
+.composer textarea:focus { border-color: var(--accent); }
+.composer .row { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+.composer .note { margin-right: auto; font-size: 0.78rem; color: var(--muted); }
+.composer .btn { padding: 9px 16px; }
+
+/* Barre de catégories */
+nav.tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 0 12px calc(10px + env(safe-area-inset-bottom, 0px)); padding: 5px; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); }
+.tab { background: none; border: 0; border-radius: 15px; padding: 8px 2px 7px; cursor: pointer; display: grid; justify-items: center; gap: 1px; color: var(--muted); transition: background .18s ease; }
+.tab .n { font-family: var(--font-display); font-weight: 700; font-size: 1.2rem; line-height: 1.2; color: var(--ink); }
+.tab .l { font-size: 0.78rem; font-weight: 500; }
+.tab[aria-selected="true"] { background: color-mix(in srgb, var(--c) 15%, var(--surface)); color: var(--c); }
+.tab[aria-selected="true"] .n { color: var(--c); }
+
+/* Notification */
+.toast { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 12px); opacity: 0; pointer-events: none; display: flex; align-items: center; gap: 14px; max-width: min(92vw, 460px); padding: 11px 14px 11px 16px; border-radius: 14px; background: var(--ink); color: var(--bg); font-size: 0.9rem; box-shadow: 0 10px 30px -10px rgba(0,0,0,.5); transition: opacity .2s ease, transform .2s ease; z-index: 10; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.toast button { background: none; border: 0; padding: 4px 2px; font-weight: 700; color: var(--accent); cursor: pointer; white-space: nowrap; }
+@media (prefers-color-scheme: light) { .toast button { color: #6fe3da; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
 </style>
 </head>
 <body>
 
 <section class="login" id="login">
   <form class="login-card" id="login-form" novalidate>
+    <div class="mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7l5 5-5 5"/><path d="M14 17h4"/></svg>
+    </div>
     <h1>Avis Codeli</h1>
-    <p>Connecte-toi pour lire les commentaires reçus.</p>
+    <p>Connecte-toi pour lire et trier les messages reçus.</p>
     <label class="field">E-mail<input id="email" type="email" autocomplete="username" required></label>
     <label class="field">Mot de passe<input id="password" type="password" autocomplete="current-password" required></label>
     <p class="msg" id="login-msg" role="status"></p>
@@ -94,17 +176,50 @@ nav.tabs { display: grid; grid-template-columns: repeat(4, 1fr); background: var
 on public.commentaires
 for select to authenticated
 using ((auth.jwt() ->> 'email') = 'ton@email.com');</pre>
-      <p>Les visiteurs du site peuvent toujours envoyer un avis, mais seul ton compte peut les lire.</p>
+      <p>3. Pour pouvoir changer la catégorie d'un message, ajoute aussi cette règle :</p>
+      <pre>create policy "modification des avis par l'admin"
+on public.commentaires
+for update to authenticated
+using ((auth.jwt() ->> 'email') = 'ton@email.com')
+with check ((auth.jwt() ->> 'email') = 'ton@email.com');</pre>
+      <p>4. Pour répondre aux visiteurs, lance ce SQL une seule fois :</p>
+      <pre>alter table public.commentaires
+  add column if not exists token text,
+  add column if not exists reponse text,
+  add column if not exists reponse_le timestamptz;
+
+create or replace function public.mes_reponses(jeton text)
+returns table (id text, message text, reponse text, reponse_le timestamptz)
+language sql security definer set search_path = public as $$
+  select c.id::text, c.message, c.reponse, c.reponse_le
+  from public.commentaires c
+  where c.token = jeton and c.reponse is not null and c.reponse <> ''
+  order by c.reponse_le desc nulls last
+  limit 20;
+$$;
+revoke all on function public.mes_reponses(text) from public;
+grant execute on function public.mes_reponses(text) to anon, authenticated;</pre>
+      <p>Les visiteurs du site peuvent toujours envoyer un avis, mais seul ton compte peut les lire et les modifier. Chaque visiteur ne peut lire que les réponses qui lui sont destinées.</p>
     </details>
   </form>
 </section>
 
 <div class="app" id="app" hidden>
   <header class="top">
-    <h1>Avis Codeli</h1>
+    <div class="brand">
+      <div class="mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7l5 5-5 5"/><path d="M14 17h4"/></svg>
+      </div>
+      <div>
+        <h1>Avis Codeli</h1>
+        <div class="sub" id="total"></div>
+      </div>
+    </div>
     <div class="actions">
-      <button class="btn ghost" id="refresh" type="button">Actualiser</button>
-      <button class="btn ghost" id="logout" type="button">Quitter</button>
+      <button class="icon-btn" id="refresh" type="button" aria-label="Actualiser">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>
+      </button>
+      <button class="icon-btn" id="logout" type="button">Quitter</button>
     </div>
   </header>
   <main id="main" aria-live="polite">
@@ -114,6 +229,8 @@ using ((auth.jwt() ->> 'email') = 'ton@email.com');</pre>
   <nav class="tabs" role="tablist" aria-label="Types d'avis" id="tabs"></nav>
 </div>
 
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toast-text"></span><button type="button" id="toast-undo" hidden>Annuler</button></div>
+
 <script>
 // ====== Connexion à ton projet Supabase (valeurs publiques, déjà présentes dans Codeli) ======
 const SUPABASE_URL = "https://xzuugylpywshwffnhuqc.supabase.co";
@@ -122,11 +239,15 @@ const TABLE = "commentaires";
 // ================================================================================================
 
 const TABS = [
-  { id: "bug", label: "Bugs", color: "var(--bug)", empty: "Aucun bug signalé pour l'instant." },
-  { id: "suggestion", label: "Suggestions", color: "var(--suggestion)", empty: "Aucune suggestion pour l'instant." },
-  { id: "compliment", label: "Compliments", color: "var(--compliment)", empty: "Aucun compliment pour l'instant." },
-  { id: "autre", label: "Autres", color: "var(--autre)", empty: "Aucun autre message pour l'instant." }
+  { id: "bug", label: "Bugs", one: "Bug", color: "var(--bug)", empty: "Aucun bug signalé pour l'instant." },
+  { id: "suggestion", label: "Suggestions", one: "Suggestion", color: "var(--suggestion)", empty: "Aucune suggestion pour l'instant." },
+  { id: "compliment", label: "Compliments", one: "Compliment", color: "var(--compliment)", empty: "Aucun compliment pour l'instant." },
+  { id: "autre", label: "Autres", one: "Autre", color: "var(--autre)", empty: "Aucun autre message pour l'instant." }
 ];
+const ICON_CHEVRON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+const ICON_COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>';
+const ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
 const $ = (id) => document.getElementById(id);
 const store = {
   get(k) { try { return JSON.parse(localStorage.getItem("avis:" + k)); } catch { return null; } },
@@ -136,6 +257,9 @@ const store = {
 let session = store.get("session");   // { access, refresh, exp }
 let all = [];
 let tab = store.get("tab") || "bug";
+let picking = null;                    // message dont le sélecteur de catégorie est ouvert
+let replying = null;                   // message auquel on est en train de répondre
+let draft = "";                        // brouillon de la réponse
 
 /* ---------- Connexion ---------- */
 async function authCall(grant, body) {
@@ -164,7 +288,7 @@ $("login-form").onsubmit = async (e) => {
   catch (err) { msg.className = "msg ko"; msg.textContent = "Impossible de te connecter : " + err.message; }
   btn.disabled = false;
 };
-$("logout").onclick = () => { session = null; store.del("session"); all = []; $("app").hidden = true; $("login").hidden = false; };
+$("logout").onclick = () => { session = null; store.del("session"); all = []; picking = null; replying = null; $("app").hidden = true; $("login").hidden = false; };
 
 /* ---------- Données ---------- */
 async function load() {
@@ -182,12 +306,80 @@ function kind(row) {
   const t = String(row.type || "").toLowerCase();
   return TABS.some(x => x.id === t) ? t : "autre";
 }
+// Enregistre des champs d'un message dans Supabase
+async function patchRow(row, fields) {
+  if (row.id == null) throw new Error("Ce message n'a pas de colonne « id » : impossible de le modifier.");
+  const jwt = await token();
+  const r = await fetch(SUPABASE_URL + "/rest/v1/" + TABLE + "?id=eq." + encodeURIComponent(row.id), {
+    method: "PATCH",
+    headers: { apikey: SUPABASE_PUBLIC_KEY, Authorization: "Bearer " + jwt, "Content-Type": "application/json", Prefer: "return=representation" },
+    body: JSON.stringify(fields)
+  });
+  if (r.status === 401) throw new Error("Session expirée : reconnecte-toi.");
+  if (r.status === 400) throw new Error("Requête refusée. As-tu lancé le SQL des réponses (« Première utilisation », étape 4) ?");
+  if (!r.ok) throw new Error("Modification impossible (code " + r.status + ").");
+  const done = await r.json().catch(() => []);
+  if (!done.length) throw new Error("Modification refusée : ajoute la règle d'écriture décrite dans « Première utilisation ».");
+}
+const saveKind = (row, to) => patchRow(row, { type: to });
+async function sendReply(row, text) {
+  text = text.trim();
+  if (!text) { toast("Écris ta réponse avant d'envoyer."); return; }
+  const when = new Date().toISOString();
+  try {
+    await patchRow(row, { reponse: text, reponse_le: when });
+    row.reponse = text; row.reponse_le = when; replying = null; draft = ""; render();
+    toast("Réponse envoyée.");
+  } catch (err) { toast(err.message); if (/expirée/.test(err.message)) $("logout").click(); }
+}
+async function setKind(row, to, silent) {
+  const from = kind(row);
+  if (to === from) { picking = null; render(); return; }
+  const prevType = row.type;
+  picking = null;
+  const el = document.querySelector('[data-row="' + all.indexOf(row) + '"]');
+  if (el) { el.classList.add("leaving"); await new Promise(res => setTimeout(res, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 200)); }
+  row.type = to; render();
+  try {
+    await saveKind(row, to);
+    const label = TABS.find(x => x.id === to).label;
+    if (silent) toast("Remis dans " + label + ".");
+    else toast("Déplacé vers " + label + ".", () => setKind(row, from, true));
+  } catch (err) {
+    row.type = prevType; render();
+    toast(err.message);
+    if (/expirée/.test(err.message)) $("logout").click();
+  }
+}
+
+/* ---------- Notification ---------- */
+let toastTimer;
+function toast(text, undo) {
+  $("toast-text").textContent = text;
+  const u = $("toast-undo"); u.hidden = !undo;
+  u.onclick = () => { $("toast").classList.remove("show"); undo && undo(); };
+  $("toast").classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $("toast").classList.remove("show"), undo ? 6000 : 5000);
+}
 
 /* ---------- Affichage ---------- */
 function dateFr(v) {
   const d = new Date(v); if (isNaN(d)) return "";
+  const s = (Date.now() - d.getTime()) / 1000;
+  if (s >= 0 && s < 60) return "à l'instant";
+  if (s >= 0 && s < 3600) return "il y a " + Math.floor(s / 60) + " min";
+  if (s >= 0 && s < 86400) return "il y a " + Math.floor(s / 3600) + " h";
+  if (s >= 0 && s < 7 * 86400) return "il y a " + Math.floor(s / 86400) + " j";
+  return d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+}
+function dateLong(v) {
+  const d = new Date(v); if (isNaN(d)) return "";
   return d.toLocaleString("fr-FR", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
 }
+function icon(html) { const s = document.createElement("span"); s.style.display = "contents"; s.innerHTML = html; return s; }
+function contactOf(r) { return String(r.contact || r.email || "").trim(); }
+
 function renderTabs() {
   const nav = $("tabs"); nav.textContent = "";
   TABS.forEach(t => {
@@ -197,33 +389,122 @@ function renderTabs() {
     const n = document.createElement("span"); n.className = "n"; n.textContent = all.filter(r => kind(r) === t.id).length;
     const l = document.createElement("span"); l.className = "l"; l.textContent = t.label;
     b.append(n, l);
-    b.onclick = () => { tab = t.id; store.set("tab", tab); render(); $("main").scrollTop = 0; };
+    b.onclick = () => { tab = t.id; picking = null; replying = null; store.set("tab", tab); render(); $("main").scrollTop = 0; };
     nav.appendChild(b);
   });
 }
+function buildCard(r, t) {
+  const card = document.createElement("article");
+  card.className = "item"; card.style.setProperty("--c", t.color); card.dataset.row = all.indexOf(r);
+
+  // En-tête : contact + date
+  const who = document.createElement("div"); who.className = "who";
+  const contact = contactOf(r);
+  const av = document.createElement("span"); av.className = "avatar"; av.setAttribute("aria-hidden", "true");
+  av.textContent = contact ? contact.charAt(0).toUpperCase() : "?";
+  const id = document.createElement("div"); id.className = "id";
+  let name;
+  if (!contact) { name = document.createElement("span"); name.className = "name none"; name.textContent = "Sans contact"; }
+  else if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)) { name = document.createElement("a"); name.href = "mailto:" + contact; name.textContent = contact; name.className = "name"; }
+  else if (/^\+?[\d\s().-]{6,}$/.test(contact)) { name = document.createElement("a"); name.href = "tel:" + contact.replace(/[^\d+]/g, ""); name.textContent = contact; name.className = "name"; }
+  else { name = document.createElement("span"); name.className = "name"; name.textContent = contact; }
+  const time = document.createElement("time");
+  time.textContent = dateFr(r.created_at); time.title = dateLong(r.created_at);
+  if (r.created_at) time.dateTime = r.created_at;
+  id.append(name, time);
+  who.append(av, id);
+  if (contact) {
+    const cp = document.createElement("button");
+    cp.type = "button"; cp.className = "copy"; cp.setAttribute("aria-label", "Copier le contact");
+    cp.appendChild(icon(ICON_COPY));
+    cp.onclick = async () => {
+      try { await navigator.clipboard.writeText(contact); } catch { return; }
+      cp.classList.add("done"); cp.textContent = ""; cp.appendChild(icon(ICON_CHECK));
+      setTimeout(() => { cp.classList.remove("done"); cp.textContent = ""; cp.appendChild(icon(ICON_COPY)); }, 1400);
+    };
+    who.appendChild(cp);
+  }
+  card.appendChild(who);
+
+  // Message
+  const p = document.createElement("p"); p.className = "body"; p.textContent = r.message || "(message vide)";
+  card.appendChild(p);
+
+  // Pied : leçon + catégorie
+  const foot = document.createElement("div"); foot.className = "foot";
+  if (r.lecon) { const l = document.createElement("span"); l.className = "lesson"; l.append("Leçon "); const b = document.createElement("b"); b.textContent = r.lecon; l.appendChild(b); foot.appendChild(l); }
+  const open = picking === r;
+  const chip = document.createElement("button");
+  chip.type = "button"; chip.className = "chip"; chip.setAttribute("aria-expanded", String(open));
+  chip.append(t.one + " ", icon(ICON_CHEVRON));
+  chip.setAttribute("aria-label", "Catégorie : " + t.one + ". Changer la catégorie");
+  chip.onclick = () => { picking = open ? null : r; replying = null; render(); };
+
+  const writing = replying === r;
+  const rb = document.createElement("button");
+  rb.type = "button"; rb.className = "chip plain"; rb.setAttribute("aria-expanded", String(writing));
+  rb.textContent = r.reponse ? "Modifier la réponse" : "Répondre";
+  rb.onclick = () => { if (writing) { replying = null; } else { replying = r; picking = null; draft = r.reponse || ""; } render(); };
+  const acts = document.createElement("div"); acts.className = "acts"; acts.append(rb, chip);
+  foot.appendChild(acts);
+  card.appendChild(foot);
+
+  if (r.reponse && !writing) {
+    const bub = document.createElement("div"); bub.className = "bubble";
+    const sm = document.createElement("small"); sm.textContent = "Ta réponse" + (r.reponse_le ? " · " + dateFr(r.reponse_le) : "");
+    const bp = document.createElement("p"); bp.textContent = r.reponse;
+    bub.append(sm, bp); card.appendChild(bub);
+  }
+  if (writing) {
+    const box = document.createElement("div"); box.className = "composer";
+    const ta = document.createElement("textarea"); ta.maxLength = 1500; ta.value = draft;
+    ta.placeholder = "Écris ta réponse…"; ta.setAttribute("aria-label", "Ta réponse");
+    ta.oninput = () => { draft = ta.value; };
+    const row = document.createElement("div"); row.className = "row";
+    const note = document.createElement("span"); note.className = "note";
+    note.textContent = r.token ? "Elle s'affichera sur son écran dans Codeli." : "Message ancien : la personne ne pourra pas voir la réponse.";
+    const cancel = document.createElement("button"); cancel.type = "button"; cancel.className = "btn ghost"; cancel.textContent = "Annuler";
+    cancel.onclick = () => { replying = null; render(); };
+    const send = document.createElement("button"); send.type = "button"; send.className = "btn"; send.textContent = "Envoyer";
+    send.onclick = () => sendReply(r, ta.value);
+    row.append(note, cancel, send); box.append(ta, row); card.appendChild(box);
+    setTimeout(() => ta.focus(), 0);
+  }
+
+  // Sélecteur de catégorie
+  if (open) {
+    const pk = document.createElement("div"); pk.className = "picker";
+    const lab = document.createElement("p"); lab.textContent = "Déplacer ce message vers :"; pk.appendChild(lab);
+    const opts = document.createElement("div"); opts.className = "opts";
+    TABS.forEach(o => {
+      const b = document.createElement("button"); b.type = "button"; b.className = "opt"; b.style.setProperty("--c", o.color);
+      const dot = document.createElement("i"); b.append(dot, o.one);
+      if (o.id === t.id) b.setAttribute("aria-current", "true");
+      else b.onclick = () => setKind(r, o.id);
+      opts.appendChild(b);
+    });
+    pk.appendChild(opts); card.appendChild(pk);
+  }
+  return card;
+}
 function render() {
   renderTabs();
+  $("total").textContent = all.length ? all.length + (all.length > 1 ? " messages reçus" : " message reçu") : "";
   const t = TABS.find(x => x.id === tab), rows = all.filter(r => kind(r) === tab);
-  $("hint").textContent = rows.length ? rows.length + (rows.length > 1 ? " messages, du plus récent au plus ancien." : " message.") : "";
+  $("hint").textContent = rows.length ? (rows.length > 1 ? "Du plus récent au plus ancien." : "") : "";
   const list = $("list"); list.textContent = "";
-  if (!rows.length) { const p = document.createElement("p"); p.className = "empty"; p.textContent = t.empty; list.appendChild(p); return; }
-  rows.forEach(r => {
-    const card = document.createElement("article"); card.className = "item"; card.style.setProperty("--c", t.color);
-    const p = document.createElement("p"); p.textContent = r.message || "(message vide)"; card.appendChild(p);
-    const meta = document.createElement("div"); meta.className = "meta";
-    const add = (label, val) => { if (!val) return; const s = document.createElement("span"); s.append(label + " "); const b = document.createElement("b"); b.textContent = val; s.appendChild(b); meta.appendChild(s); };
-    add("Reçu le", dateFr(r.created_at));
-    add("Leçon", r.lecon);
-    add("Contact", r.contact);
-    if (meta.children.length) card.appendChild(meta);
-    list.appendChild(card);
-  });
+  if (!rows.length) {
+    const p = document.createElement("p"); p.className = "empty";
+    const b = document.createElement("b"); b.textContent = "Rien ici"; p.append(b, t.empty);
+    list.appendChild(p); return;
+  }
+  rows.forEach(r => list.appendChild(buildCard(r, t)));
 }
 async function refresh() {
-  const b = $("refresh"); b.disabled = true; b.textContent = "Actualisation…";
+  const b = $("refresh"); b.disabled = true; b.classList.add("spin");
   try { await load(); render(); }
   catch (err) { $("hint").textContent = err.message; if (/expirée|absente/.test(err.message)) $("logout").click(); }
-  b.disabled = false; b.textContent = "Actualiser";
+  b.disabled = false; b.classList.remove("spin");
 }
 $("refresh").onclick = refresh;
 
