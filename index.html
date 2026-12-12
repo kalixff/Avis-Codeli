@@ -137,12 +137,30 @@ a.name { text-decoration: underline; text-decoration-color: color-mix(in srgb, v
 .composer .btn { padding: 9px 16px; }
 
 /* Barre de catégories */
-nav.tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 0 12px calc(10px + env(safe-area-inset-bottom, 0px)); padding: 5px; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); }
+nav.tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin: 0 12px calc(10px + env(safe-area-inset-bottom, 0px)); padding: 5px; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); }
 .tab { background: none; border: 0; border-radius: 15px; padding: 8px 2px 7px; cursor: pointer; display: grid; justify-items: center; gap: 1px; color: var(--muted); transition: background .18s ease; }
 .tab .n { font-family: var(--font-display); font-weight: 700; font-size: 1.2rem; line-height: 1.2; color: var(--ink); }
-.tab .l { font-size: 0.78rem; font-weight: 500; }
+.tab .l { font-size: 0.72rem; font-weight: 500; }
 .tab[aria-selected="true"] { background: color-mix(in srgb, var(--c) 15%, var(--surface)); color: var(--c); }
 .tab[aria-selected="true"] .n { color: var(--c); }
+
+/* Onglet Élèves : conversations */
+.pseudo-tag { display: inline-block; margin-top: 2px; font-size: 0.78rem; font-weight: 600; color: var(--accent); }
+.conv { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 12px 14px; box-shadow: var(--shadow); cursor: pointer; }
+.conv:active { transform: scale(.99); }
+.conv .id { min-width: 0; flex: 1; }
+.conv .name { display: block; font-weight: 600; }
+.conv .last { display: block; color: var(--muted); font-size: 0.88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.conv time { font-size: 0.76rem; color: var(--muted); flex: none; }
+.badge { flex: none; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: 0.78rem; font-weight: 700; display: grid; place-items: center; }
+.thread-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.thread-head h2 { font-size: 1.15rem; }
+.thread { display: grid; gap: 10px; margin-bottom: 14px; }
+.tmsg { max-width: 86%; padding: 9px 12px; border-radius: 16px 16px 16px 4px; background: var(--surface); border: 1px solid var(--line); justify-self: start; }
+.tmsg.boss { justify-self: end; border-radius: 16px 16px 4px 16px; background: color-mix(in srgb, var(--accent) 14%, var(--surface)); border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
+.tmsg p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.tmsg small { display: block; color: var(--muted); font-size: 0.74rem; margin-top: 3px; }
+.tmsg .quote { color: var(--muted); font-size: 0.8rem; font-style: italic; margin-bottom: 4px; overflow-wrap: anywhere; }
 
 /* Notification */
 .toast { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 12px); opacity: 0; pointer-events: none; display: flex; align-items: center; gap: 14px; max-width: min(92vw, 460px); padding: 11px 14px 11px 16px; border-radius: 14px; background: var(--ink); color: var(--bg); font-size: 0.9rem; box-shadow: 0 10px 30px -10px rgba(0,0,0,.5); transition: opacity .2s ease, transform .2s ease; z-index: 10; }
@@ -199,6 +217,9 @@ language sql security definer set search_path = public as $$
 $$;
 revoke all on function public.mes_reponses(text) from public;
 grant execute on function public.mes_reponses(text) to anon, authenticated;</pre>
+      <p>5. Pour répondre dans la boîte de réception des élèves et utiliser l'onglet Élèves, lance une fois le fichier <b>codeli_reponses.sql</b>, puis ajoute ton adresse (en minuscules) :</p>
+      <pre>insert into public.codeli_boss_emails(email)
+values ('ton@email.com') on conflict do nothing;</pre>
       <p>Les visiteurs du site peuvent toujours envoyer un avis, mais seul ton compte peut les lire et les modifier. Chaque visiteur ne peut lire que les réponses qui lui sont destinées.</p>
     </details>
   </form>
@@ -244,6 +265,7 @@ const TABS = [
   { id: "compliment", label: "Compliments", one: "Compliment", color: "var(--compliment)", empty: "Aucun compliment pour l'instant." },
   { id: "autre", label: "Autres", one: "Autre", color: "var(--autre)", empty: "Aucun autre message pour l'instant." }
 ];
+const TAB_ELEVES = { id: "eleves", label: "Élèves", color: "var(--accent)" };
 const ICON_CHEVRON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
 const ICON_COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>';
 const ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -260,6 +282,8 @@ let tab = store.get("tab") || "bug";
 let picking = null;                    // message dont le sélecteur de catégorie est ouvert
 let replying = null;                   // message auquel on est en train de répondre
 let draft = "";                        // brouillon de la réponse
+let convs = [], convsState = "ok";     // conversations avec les élèves ; convsState : ok | noserver | forbidden | error
+let openPseudo = null, thread = [], tdraft = "", threadBusy = false;
 
 /* ---------- Connexion ---------- */
 async function authCall(grant, body) {
@@ -288,9 +312,63 @@ $("login-form").onsubmit = async (e) => {
   catch (err) { msg.className = "msg ko"; msg.textContent = "Impossible de te connecter : " + err.message; }
   btn.disabled = false;
 };
-$("logout").onclick = () => { session = null; store.del("session"); all = []; picking = null; replying = null; $("app").hidden = true; $("login").hidden = false; };
+$("logout").onclick = () => { session = null; store.del("session"); all = []; convs = []; openPseudo = null; thread = []; picking = null; replying = null; $("app").hidden = true; $("login").hidden = false; };
 
 /* ---------- Données ---------- */
+async function bossRpc(fn, body) {
+  const jwt = await token();
+  const r = await fetch(SUPABASE_URL + "/rest/v1/rpc/" + fn, {
+    method: "POST",
+    headers: { apikey: SUPABASE_PUBLIC_KEY, Authorization: "Bearer " + jwt, "Content-Type": "application/json" },
+    body: JSON.stringify(body || {})
+  });
+  if (r.status === 404) return { ok: false, error: "noserver" };
+  if (r.status === 401) throw new Error("Session expirée : reconnecte-toi.");
+  if (!r.ok) return { ok: false, error: "http" + r.status };
+  return r.json();
+}
+async function loadConvs() {
+  try {
+    const r = await bossRpc("boss_conversations");
+    if (r.ok) { convs = r.conversations || []; convsState = "ok"; }
+    else { convs = []; convsState = r.error === "forbidden" ? "forbidden" : r.error === "noserver" ? "noserver" : "error"; }
+  } catch (err) { if (/expirée/.test(err.message)) throw err; convsState = "error"; }
+}
+async function loadThread(pseudo) {
+  const r = await bossRpc("boss_thread", { p_pseudo: pseudo });
+  if (!r.ok) throw new Error("Conversation illisible.");
+  thread = r.messages || [];
+}
+async function openThread(pseudo) {
+  tab = "eleves"; store.set("tab", tab); picking = null; replying = null; openPseudo = pseudo; thread = []; tdraft = "";
+  render(); $("main").scrollTop = 0;
+  try {
+    await loadThread(pseudo);
+    const c = convs.find(x => x.pseudo === pseudo);
+    if (c && c.unread) { c.unread = 0; bossRpc("boss_mark_read", { p_pseudo: pseudo }).catch(() => {}); }
+  } catch (err) { toast(err.message); if (/expirée/.test(err.message)) $("logout").click(); }
+  if (openPseudo === pseudo) { render(); $("main").scrollTop = $("main").scrollHeight; }
+}
+function sendErr(code) {
+  return code === "forbidden" ? "ton e-mail n'est pas dans codeli_boss_emails"
+    : code === "noserver" ? "lance d'abord codeli_reponses.sql dans Supabase"
+    : code === "nouser" ? "ce pseudo n'existe plus"
+    : code === "empty" ? "message vide" : "erreur " + code;
+}
+async function sendThread(text) {
+  text = text.trim();
+  if (!text || threadBusy) return;
+  threadBusy = true;
+  try {
+    const r = await bossRpc("boss_send", { p_pseudo: openPseudo, p_body: text });
+    if (!r.ok) { toast("Envoi impossible : " + sendErr(r.error) + "."); return; }
+    tdraft = "";
+    await loadThread(openPseudo); await loadConvs();
+    render(); $("main").scrollTop = $("main").scrollHeight;
+  } catch (err) { toast(err.message); if (/expirée/.test(err.message)) $("logout").click(); }
+  finally { threadBusy = false; }
+}
+
 async function load() {
   const jwt = await token();
   const headers = { apikey: SUPABASE_PUBLIC_KEY, Authorization: "Bearer " + jwt };
@@ -301,6 +379,8 @@ async function load() {
   const rows = await r.json();
   if (rows.length && !rows.some(x => "created_at" in x)) rows.reverse();
   all = rows;
+  await loadConvs();
+  if (openPseudo) { try { await loadThread(openPseudo); } catch {} }
 }
 function kind(row) {
   const t = String(row.type || "").toLowerCase();
@@ -329,7 +409,12 @@ async function sendReply(row, text) {
   try {
     await patchRow(row, { reponse: text, reponse_le: when });
     row.reponse = text; row.reponse_le = when; replying = null; draft = ""; render();
-    toast("Réponse envoyée.");
+    if (row.pseudo) {
+      const r = await bossRpc("boss_send", { p_pseudo: row.pseudo, p_body: text, p_quote: row.message || "" });
+      if (!r.ok) { toast("Réponse enregistrée, mais pas envoyée dans sa boîte de réception : " + sendErr(r.error) + "."); return; }
+      toast("Réponse envoyée dans sa boîte de réception.");
+      loadConvs().then(() => { if (tab === "eleves" && !openPseudo) render(); else renderTabs(); }).catch(() => {});
+    } else toast("Réponse envoyée.");
   } catch (err) { toast(err.message); if (/expirée/.test(err.message)) $("logout").click(); }
 }
 async function setKind(row, to, silent) {
@@ -382,14 +467,14 @@ function contactOf(r) { return String(r.contact || r.email || "").trim(); }
 
 function renderTabs() {
   const nav = $("tabs"); nav.textContent = "";
-  TABS.forEach(t => {
+  [...TABS, TAB_ELEVES].forEach(t => {
     const b = document.createElement("button");
     b.className = "tab"; b.type = "button"; b.setAttribute("role", "tab");
     b.setAttribute("aria-selected", String(t.id === tab)); b.style.setProperty("--c", t.color);
-    const n = document.createElement("span"); n.className = "n"; n.textContent = all.filter(r => kind(r) === t.id).length;
+    const n = document.createElement("span"); n.className = "n"; n.textContent = t.id === "eleves" ? convs.reduce((a, c) => a + (c.unread || 0), 0) : all.filter(r => kind(r) === t.id).length;
     const l = document.createElement("span"); l.className = "l"; l.textContent = t.label;
     b.append(n, l);
-    b.onclick = () => { tab = t.id; picking = null; replying = null; store.set("tab", tab); render(); $("main").scrollTop = 0; };
+    b.onclick = () => { tab = t.id; picking = null; replying = null; openPseudo = null; store.set("tab", tab); render(); $("main").scrollTop = 0; };
     nav.appendChild(b);
   });
 }
@@ -404,7 +489,8 @@ function buildCard(r, t) {
   av.textContent = contact ? contact.charAt(0).toUpperCase() : "?";
   const id = document.createElement("div"); id.className = "id";
   let name;
-  if (!contact) { name = document.createElement("span"); name.className = "name none"; name.textContent = "Sans contact"; }
+  if (!contact && r.pseudo) { name = document.createElement("span"); name.className = "name"; name.textContent = "@" + r.pseudo; av.textContent = r.pseudo.charAt(0).toUpperCase(); }
+  else if (!contact) { name = document.createElement("span"); name.className = "name none"; name.textContent = "Sans contact"; }
   else if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)) { name = document.createElement("a"); name.href = "mailto:" + contact; name.textContent = contact; name.className = "name"; }
   else if (/^\+?[\d\s().-]{6,}$/.test(contact)) { name = document.createElement("a"); name.href = "tel:" + contact.replace(/[^\d+]/g, ""); name.textContent = contact; name.className = "name"; }
   else { name = document.createElement("span"); name.className = "name"; name.textContent = contact; }
@@ -412,6 +498,7 @@ function buildCard(r, t) {
   time.textContent = dateFr(r.created_at); time.title = dateLong(r.created_at);
   if (r.created_at) time.dateTime = r.created_at;
   id.append(name, time);
+  if (contact && r.pseudo) { const ps = document.createElement("span"); ps.className = "pseudo-tag"; ps.textContent = "@" + r.pseudo; id.appendChild(ps); }
   who.append(av, id);
   if (contact) {
     const cp = document.createElement("button");
@@ -445,7 +532,12 @@ function buildCard(r, t) {
   rb.type = "button"; rb.className = "chip plain"; rb.setAttribute("aria-expanded", String(writing));
   rb.textContent = r.reponse ? "Modifier la réponse" : "Répondre";
   rb.onclick = () => { if (writing) { replying = null; } else { replying = r; picking = null; draft = r.reponse || ""; } render(); };
-  const acts = document.createElement("div"); acts.className = "acts"; acts.append(rb, chip);
+  const acts = document.createElement("div"); acts.className = "acts"; acts.append(rb);
+  if (r.pseudo) {
+    const cv = document.createElement("button"); cv.type = "button"; cv.className = "chip plain"; cv.textContent = "Conversation";
+    cv.onclick = () => openThread(r.pseudo); acts.appendChild(cv);
+  }
+  acts.appendChild(chip);
   foot.appendChild(acts);
   card.appendChild(foot);
 
@@ -457,12 +549,12 @@ function buildCard(r, t) {
   }
   if (writing) {
     const box = document.createElement("div"); box.className = "composer";
-    const ta = document.createElement("textarea"); ta.maxLength = 1500; ta.value = draft;
+    const ta = document.createElement("textarea"); ta.maxLength = r.pseudo ? 1000 : 1500; ta.value = draft;
     ta.placeholder = "Écris ta réponse…"; ta.setAttribute("aria-label", "Ta réponse");
     ta.oninput = () => { draft = ta.value; };
     const row = document.createElement("div"); row.className = "row";
     const note = document.createElement("span"); note.className = "note";
-    note.textContent = r.token ? "Elle s'affichera sur son écran dans Codeli." : "Message ancien : la personne ne pourra pas voir la réponse.";
+    note.textContent = r.pseudo ? "Elle ira dans la boîte de réception de @" + r.pseudo + "." : r.token ? "Elle s'affichera sur son écran dans Codeli." : "Message ancien : la personne ne pourra pas voir la réponse.";
     const cancel = document.createElement("button"); cancel.type = "button"; cancel.className = "btn ghost"; cancel.textContent = "Annuler";
     cancel.onclick = () => { replying = null; render(); };
     const send = document.createElement("button"); send.type = "button"; send.className = "btn"; send.textContent = "Envoyer";
@@ -487,8 +579,62 @@ function buildCard(r, t) {
   }
   return card;
 }
+function timeEl(v) { const x = document.createElement("time"); x.textContent = dateFr(v); x.title = dateLong(v); return x; }
+function renderStudents() {
+  const list = $("list"); list.textContent = "";
+  if (openPseudo) return renderThread(list);
+  $("hint").textContent = convs.length ? "Tu ne vois que le pseudo choisi par chaque élève." : "";
+  if (!convs.length) {
+    const p = document.createElement("p"); p.className = "empty";
+    const b = document.createElement("b");
+    b.textContent = convsState === "ok" ? "Aucune conversation" : "Conversations indisponibles";
+    p.append(b, convsState === "ok" ? "Les réponses des élèves et tes messages apparaîtront ici."
+      : convsState === "noserver" ? "Lance une fois codeli_reponses.sql dans Supabase (voir « Première utilisation »)."
+      : convsState === "forbidden" ? "Ton e-mail n'est pas encore dans la table codeli_boss_emails."
+      : "Lecture impossible pour l'instant. Réessaie avec le bouton d'actualisation.");
+    list.appendChild(p); return;
+  }
+  convs.forEach(c => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "conv"; b.style.setProperty("--c", "var(--accent)");
+    const av = document.createElement("span"); av.className = "avatar"; av.setAttribute("aria-hidden", "true"); av.textContent = c.pseudo.charAt(0).toUpperCase();
+    const id = document.createElement("div"); id.className = "id";
+    const nm = document.createElement("span"); nm.className = "name"; nm.textContent = "@" + c.pseudo;
+    const ls = document.createElement("span"); ls.className = "last"; ls.textContent = (c.last_from === "boss" ? "Toi : " : "") + c.last_body;
+    id.append(nm, ls); b.append(av, id, timeEl(c.last_at));
+    if (c.unread) { const bd = document.createElement("span"); bd.className = "badge"; bd.textContent = c.unread; b.appendChild(bd); }
+    b.onclick = () => openThread(c.pseudo);
+    list.appendChild(b);
+  });
+}
+function renderThread(list) {
+  $("hint").textContent = "";
+  const head = document.createElement("div"); head.className = "thread-head";
+  const back = document.createElement("button"); back.type = "button"; back.className = "icon-btn"; back.textContent = "← Élèves";
+  back.onclick = () => { openPseudo = null; render(); };
+  const h = document.createElement("h2"); h.textContent = "@" + openPseudo;
+  head.append(back, h); list.appendChild(head);
+  const box = document.createElement("div"); box.className = "thread";
+  thread.forEach(m => {
+    const d = document.createElement("div"); d.className = "tmsg" + (m.who === "boss" ? " boss" : "");
+    if (m.quote) { const q = document.createElement("div"); q.className = "quote"; q.textContent = "En réponse à son avis : « " + m.quote + " »"; d.appendChild(q); }
+    const p = document.createElement("p"); p.textContent = m.body;
+    const sm = document.createElement("small"); sm.textContent = (m.who === "boss" ? "Toi" : "@" + openPseudo) + " · " + dateFr(m.at);
+    d.append(p, sm); box.appendChild(d);
+  });
+  if (!thread.length) { const e = document.createElement("p"); e.className = "empty"; e.textContent = "Aucun message pour l'instant."; box.appendChild(e); }
+  list.appendChild(box);
+  const cp = document.createElement("div"); cp.className = "composer";
+  const ta = document.createElement("textarea"); ta.maxLength = 1000; ta.value = tdraft; ta.placeholder = "Écris ton message…"; ta.setAttribute("aria-label", "Ton message");
+  ta.oninput = () => { tdraft = ta.value; };
+  const row = document.createElement("div"); row.className = "row";
+  const note = document.createElement("span"); note.className = "note"; note.textContent = "Il arrive dans sa boîte de réception Codeli.";
+  const send = document.createElement("button"); send.type = "button"; send.className = "btn"; send.textContent = "Envoyer";
+  send.onclick = () => sendThread(ta.value);
+  row.append(note, send); cp.append(ta, row); list.appendChild(cp);
+}
 function render() {
   renderTabs();
+  if (tab === "eleves") { $("total").textContent = all.length ? all.length + (all.length > 1 ? " messages reçus" : " message reçu") : ""; renderStudents(); return; }
   $("total").textContent = all.length ? all.length + (all.length > 1 ? " messages reçus" : " message reçu") : "";
   const t = TABS.find(x => x.id === tab), rows = all.filter(r => kind(r) === tab);
   $("hint").textContent = rows.length ? (rows.length > 1 ? "Du plus récent au plus ancien." : "") : "";
@@ -502,7 +648,7 @@ function render() {
 }
 async function refresh() {
   const b = $("refresh"); b.disabled = true; b.classList.add("spin");
-  try { await load(); render(); }
+  try { await load(); render(); if (tab === "eleves" && openPseudo) $("main").scrollTop = $("main").scrollHeight; }
   catch (err) { $("hint").textContent = err.message; if (/expirée|absente/.test(err.message)) $("logout").click(); }
   b.disabled = false; b.classList.remove("spin");
 }
@@ -518,6 +664,11 @@ async function start() {
     m.textContent = /401|403|Lecture impossible/.test(err.message) ? err.message + " Vérifie la règle de lecture dans « Première utilisation »." : err.message;
   }
 }
+// Les nouvelles réponses d'élèves apparaissent toutes seules (sans toucher à ce que tu es en train d'écrire)
+setInterval(() => {
+  if (!session || document.hidden || $("app").hidden) return;
+  loadConvs().then(() => { if (tab === "eleves" && !openPseudo) render(); else renderTabs(); }).catch(() => {});
+}, 60000);
 if (session) start();
 </script>
 <script>
