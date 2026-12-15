@@ -171,6 +171,57 @@ nav.tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margi
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
+
+/* Vues : Avis / Suivi / Appareils */
+.views { display: flex; gap: 6px; margin: 2px 0 12px; padding: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+.views button { flex: 1; border: 0; border-radius: 10px; padding: 8px 6px; background: none; color: var(--muted); font-weight: 600; font-size: 0.88rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.views button[aria-selected="true"] { background: color-mix(in srgb, var(--accent) 15%, var(--surface)); color: var(--accent); }
+.views .badge { min-width: 18px; height: 18px; font-size: 0.7rem; padding: 0 5px; }
+
+/* Suivi des élèves */
+.stu { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 12px 14px; box-shadow: var(--shadow); }
+.stu + .stu { margin-top: 10px; }
+.stu-head { display: flex; align-items: center; gap: 12px; }
+.stu-head .id { min-width: 0; flex: 1; }
+.stu-head .name { display: block; font-weight: 600; }
+.stu-head time { display: block; font-size: 0.76rem; color: var(--muted); }
+.vipbtn { flex: none; border: 1px solid var(--line); background: var(--surface-2); color: var(--muted); border-radius: 999px; padding: 5px 11px; font-weight: 700; font-size: 0.78rem; cursor: pointer; }
+.vipbtn[aria-pressed="true"] { background: var(--suggestion); border-color: var(--suggestion); color: #fff; }
+.crs { margin-top: 10px; }
+.crs-row { display: flex; justify-content: space-between; font-size: 0.82rem; }
+.crs-row span:last-child { color: var(--muted); font-variant-numeric: tabular-nums; }
+.bar { height: 7px; border-radius: 99px; background: var(--surface-2); border: 1px solid var(--line); overflow: hidden; margin-top: 3px; }
+.bar i { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
+.crs small { display: block; color: var(--muted); font-size: 0.74rem; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.addvip { display: flex; gap: 8px; margin: 0 0 12px; }
+.addvip input { flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 11px; padding: 10px 12px; background: var(--surface-2); color: var(--ink); }
+.addvip .btn { padding: 9px 14px; }
+.stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; box-shadow: var(--shadow); }
+.stat b { display: block; font-family: var(--font-display); font-size: 1.7rem; line-height: 1.1; }
+.stat span { font-size: 0.8rem; color: var(--muted); }
+.dev { display: flex; align-items: center; gap: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; }
+.dev + .dev { margin-top: 8px; }
+.dev.fresh { border-color: var(--accent); }
+.dev .id { min-width: 0; flex: 1; }
+.dev .name { display: block; font-weight: 600; }
+.dev small { display: block; color: var(--muted); font-size: 0.76rem; }
+.newtag { flex: none; font-size: 0.7rem; font-weight: 700; color: var(--accent-ink); background: var(--accent); border-radius: 999px; padding: 2px 8px; }
+/* Message à tout le monde */
+.bc { background: var(--surface); border: 2px solid var(--accent); border-radius: 18px; padding: 14px; box-shadow: var(--shadow); margin-bottom: 14px; }
+.bc h2 { font-size: 1.05rem; margin-bottom: 2px; }
+.bc .sub2 { color: var(--muted); font-size: 0.82rem; margin: 0 0 8px; }
+.bc textarea { display: block; width: 100%; min-height: 96px; resize: vertical; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--surface-2); color: var(--ink); font: inherit; font-size: 1rem; }
+.bc textarea:focus { border-color: var(--accent); }
+.bc .row { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.bc .note { margin-right: auto; font-size: 0.78rem; color: var(--muted); }
+.bc .btn { padding: 9px 16px; }
+.bc-list { display: grid; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line); }
+.bc-item { border: 1px solid var(--line); border-radius: 12px; padding: 9px 12px; background: var(--surface-2); }
+.bc-item p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.bc-item small { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 5px; color: var(--muted); font-size: 0.74rem; }
+.bc-item.off { opacity: .6; }
+.bc-item .btn { padding: 4px 10px; font-size: 0.78rem; }
 </style>
 </head>
 <body>
@@ -220,6 +271,8 @@ grant execute on function public.mes_reponses(text) to anon, authenticated;</pre
       <p>5. Pour répondre dans la boîte de réception des élèves et utiliser l'onglet Élèves, lance une fois le fichier <b>codeli_reponses.sql</b>, puis ajoute ton adresse (en minuscules) :</p>
       <pre>insert into public.codeli_boss_emails(email)
 values ('ton@email.com') on conflict do nothing;</pre>
+      <p>6. Pour les onglets <b>Suivi</b> (progression par pseudo, VIP) et <b>Appareils</b> (nombre de visiteurs), lance une fois le fichier <b>codeli_suivi.sql</b> dans le SQL Editor.</p>
+      <p>7. Pour écrire à tout le monde depuis l'onglet Élèves, lance une fois le fichier <b>codeli_diffusion.sql</b>.</p>
       <p>Les visiteurs du site peuvent toujours envoyer un avis, mais seul ton compte peut les lire et les modifier. Chaque visiteur ne peut lire que les réponses qui lui sont destinées.</p>
     </details>
   </form>
@@ -244,6 +297,7 @@ values ('ton@email.com') on conflict do nothing;</pre>
     </div>
   </header>
   <main id="main" aria-live="polite">
+    <div class="views" id="views" role="tablist" aria-label="Sections"></div>
     <p class="hint" id="hint"></p>
     <div class="list" id="list"></div>
   </main>
@@ -284,6 +338,10 @@ let replying = null;                   // message auquel on est en train de rép
 let draft = "";                        // brouillon de la réponse
 let convs = [], convsState = "ok";     // conversations avec les élèves ; convsState : ok | noserver | forbidden | error
 let openPseudo = null, thread = [], tdraft = "", threadBusy = false;
+let view = store.get("view") || "avis";        // avis | suivi | appareils
+let bcList = [], bcState = "ok", bcDraft = "", bcAsk = false, bcBusy = false;   // messages à tout le monde
+let suivi = [], suiviState = "ok";             // progression des élèves
+let appar = null, apparState = "ok", apparKnown = null, apparFresh = new Set();   // appareils
 
 /* ---------- Connexion ---------- */
 async function authCall(grant, body) {
@@ -380,6 +438,7 @@ async function load() {
   if (rows.length && !rows.some(x => "created_at" in x)) rows.reverse();
   all = rows;
   await loadConvs();
+  await Promise.all([loadSuivi(), loadAppareils(), loadBroadcasts()]);
   if (openPseudo) { try { await loadThread(openPseudo); } catch {} }
 }
 function kind(row) {
@@ -413,7 +472,7 @@ async function sendReply(row, text) {
       const r = await bossRpc("boss_send", { p_pseudo: row.pseudo, p_body: text, p_quote: row.message || "" });
       if (!r.ok) { toast("Réponse enregistrée, mais pas envoyée dans sa boîte de réception : " + sendErr(r.error) + "."); return; }
       toast("Réponse envoyée dans sa boîte de réception.");
-      loadConvs().then(() => { if (tab === "eleves" && !openPseudo) render(); else renderTabs(); }).catch(() => {});
+      loadConvs().then(() => { if (tab === "eleves" && !openPseudo && !(document.activeElement && document.activeElement.tagName === "TEXTAREA")) render(); else renderTabs(); }).catch(() => {});
     } else toast("Réponse envoyée.");
   } catch (err) { toast(err.message); if (/expirée/.test(err.message)) $("logout").click(); }
 }
@@ -446,6 +505,196 @@ function toast(text, undo) {
   $("toast").classList.add("show");
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => $("toast").classList.remove("show"), undo ? 6000 : 5000);
+}
+
+
+/* ---------- Suivi des élèves + appareils ---------- */
+const COURSES = { python: "Python", html: "HTML", js: "JavaScript", java: "Java", cpp: "C++" };
+const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const stateText = (st, what) => st === "noserver" ? "Lance une fois codeli_suivi.sql dans Supabase."
+  : st === "forbidden" ? "Ton e-mail n'est pas encore dans la table codeli_boss_emails."
+  : "Lecture impossible pour l'instant. Réessaie avec le bouton d'actualisation.";
+async function loadSuivi() {
+  try {
+    const r = await bossRpc("boss_suivi");
+    if (r.ok) { suivi = r.eleves || []; suiviState = "ok"; }
+    else { suivi = []; suiviState = r.error === "forbidden" ? "forbidden" : r.error === "noserver" ? "noserver" : "error"; }
+  } catch (err) { if (/expirée/.test(err.message)) throw err; suiviState = "error"; }
+}
+async function loadAppareils() {
+  try {
+    const r = await bossRpc("boss_appareils");
+    if (r.ok) { appar = r; apparState = "ok"; }
+    else { appar = null; apparState = r.error === "forbidden" ? "forbidden" : r.error === "noserver" ? "noserver" : "error"; }
+  } catch (err) { if (/expirée/.test(err.message)) throw err; apparState = "error"; }
+}
+function renderViews() {
+  const box = $("views"); box.textContent = "";
+  [["avis", "Avis"], ["suivi", "Suivi"], ["appareils", "Appareils"]].forEach(([id, label]) => {
+    const b = mk("button", "", label); b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", String(view === id));
+    if (id === "appareils" && appar && appar.non_vus > 0) b.appendChild(mk("span", "badge", appar.non_vus));
+    b.onclick = () => { view = id; store.set("view", id); picking = null; replying = null; render(); $("main").scrollTop = 0; if (id === "appareils") markDevicesSeen(); };
+    box.appendChild(b);
+  });
+}
+async function markDevicesSeen() {
+  if (!appar || !appar.non_vus) return;
+  apparFresh = new Set((appar.liste || []).filter(d => !d.vu).map(d => d.id));
+  try { await bossRpc("boss_appareils_vus"); appar.non_vus = 0; apparKnown = 0; (appar.liste || []).forEach(d => d.vu = true); renderViews(); } catch {}
+}
+async function toggleVip(st) {
+  const to = !st.vip;
+  try {
+    const r = await bossRpc("boss_vip_set", { p_pseudo: st.pseudo, p_vip: to });
+    if (!r.ok) { toast("Impossible : " + (r.error === "noserver" ? "lance d'abord codeli_suivi.sql" : r.error === "pseudo" ? "pseudo invalide" : r.error) + "."); return; }
+    st.vip = to; render();
+    toast(to ? "@" + st.pseudo + " est VIP : tout est débloqué pour lui." : "@" + st.pseudo + " n'est plus VIP.");
+  } catch (err) { toast(err.message); if (/expirée/.test(err.message)) $("logout").click(); }
+}
+function renderSuivi() {
+  const list = $("list"); list.textContent = "";
+  $("total").textContent = suivi.length ? suivi.length + (suivi.length > 1 ? " élèves suivis" : " élève suivi") : "";
+  $("hint").textContent = suiviState === "ok" ? "Tu ne vois que le pseudo et la progression. La progression se met à jour quand l'élève ouvre Codeli." : "";
+  if (suiviState !== "ok") {
+    const p = mk("p", "empty"); p.append(mk("b", "", "Suivi indisponible"), stateText(suiviState)); list.appendChild(p); return;
+  }
+  // Ajouter un VIP par pseudo
+  const add = mk("div", "addvip");
+  const inp = mk("input"); inp.type = "text"; inp.placeholder = "Pseudo à passer VIP"; inp.maxLength = 20; inp.autocapitalize = "off"; inp.autocomplete = "off"; inp.spellcheck = false; inp.setAttribute("aria-label", "Pseudo à passer VIP");
+  const go = mk("button", "btn", "VIP"); go.type = "button";
+  go.onclick = async () => {
+    const p = inp.value.trim().toLowerCase().replace(/^@/, "");
+    if (!/^[a-z0-9_]{3,20}$/.test(p)) { toast("Pseudo invalide (3 à 20 lettres, chiffres ou _)."); return; }
+    const ex = suivi.find(x => x.pseudo === p);
+    if (ex) { if (!ex.vip) await toggleVip(ex); else toast("@" + p + " est déjà VIP."); return; }
+    const row = { pseudo: p, progress: null, last_seen: null, vip: false, appareils: 0 };
+    await toggleVip(row); if (row.vip) { suivi.push(row); render(); }
+  };
+  add.append(inp, go); list.appendChild(add);
+  if (!suivi.length) {
+    const p = mk("p", "empty"); p.append(mk("b", "", "Aucun élève suivi"), "Chaque élève connecté apparaîtra ici dès qu'il aura ouvert Codeli."); list.appendChild(p); return;
+  }
+  suivi.forEach(st => {
+    const c = mk("article", "stu"); c.style.setProperty("--c", "var(--accent)");
+    const head = mk("div", "stu-head");
+    const av = mk("span", "avatar", st.pseudo.charAt(0).toUpperCase()); av.setAttribute("aria-hidden", "true");
+    const id = mk("div", "id"); id.append(mk("span", "name", "@" + st.pseudo));
+    const tm = mk("time", "", st.last_seen ? "Vu " + dateFr(st.last_seen) : "Pas encore vu"); if (st.last_seen) tm.title = dateLong(st.last_seen); id.appendChild(tm);
+    const vb = mk("button", "vipbtn", "VIP"); vb.type = "button"; vb.setAttribute("aria-pressed", String(!!st.vip)); vb.setAttribute("aria-label", st.vip ? "Retirer le statut VIP" : "Passer VIP");
+    vb.onclick = () => toggleVip(st);
+    head.append(av, id, vb); c.appendChild(head);
+    const pr = st.progress || {};
+    const ids = Object.keys(COURSES).filter(k => pr[k] && (pr[k].d > 0 || pr[k].c > 1));
+    if (!ids.length) c.appendChild(mk("p", "hint", st.progress ? "Aucune leçon terminée pour l'instant." : "Pas encore de progression."));
+    ids.forEach(k => {
+      const o = pr[k], pct = o.t ? Math.round(100 * o.d / o.t) : 0;
+      const row = mk("div", "crs");
+      const top = mk("div", "crs-row"); top.append(mk("span", "", COURSES[k]), mk("span", "", o.d + " / " + o.t + " · " + pct + " %"));
+      const bar = mk("div", "bar"); const fill = mk("i"); fill.style.width = pct + "%"; bar.appendChild(fill);
+      row.append(top, bar);
+      if (o.c) row.appendChild(mk("small", "", "En cours : " + o.c + (o.ct ? ". " + o.ct : "")));
+      c.appendChild(row);
+    });
+    list.appendChild(c);
+  });
+}
+function renderAppareils() {
+  const list = $("list"); list.textContent = "";
+  $("total").textContent = appar ? appar.total + (appar.total > 1 ? " appareils" : " appareil") : "";
+  if (apparState !== "ok" || !appar) {
+    $("hint").textContent = "";
+    const p = mk("p", "empty"); p.append(mk("b", "", "Appareils indisponibles"), stateText(apparState)); list.appendChild(p); return;
+  }
+  $("hint").textContent = "Chaque appareil n'est compté qu'une fois, même s'il revient. Vider les données du navigateur ou changer de navigateur compte comme un nouvel appareil.";
+  const g = mk("div", "stats");
+  [[appar.total, "appareils au total"], [appar.avec_compte, "avec un compte"], [appar.nouveaux_24h, "nouveaux (24 h)"], [appar.actifs_24h, "actifs (24 h)"]].forEach(([n, l]) => {
+    const s = mk("div", "stat"); s.append(mk("b", "", n), mk("span", "", l)); g.appendChild(s);
+  });
+  list.appendChild(g);
+  (appar.liste || []).forEach(d => {
+    const r = mk("div", "dev" + (apparFresh.has(d.id) ? " fresh" : ""));
+    const id = mk("div", "id");
+    id.appendChild(mk("span", "name", d.label || "Appareil inconnu"));
+    id.appendChild(mk("small", "", "Arrivé " + dateFr(d.first_seen) + " · " + d.visits + (d.visits > 1 ? " visites" : " visite")));
+    if (d.pseudo) id.appendChild(mk("span", "pseudo-tag", "@" + d.pseudo));
+    r.appendChild(id);
+    if (apparFresh.has(d.id)) r.appendChild(mk("span", "newtag", "Nouveau"));
+    list.appendChild(r);
+  });
+  if ((appar.liste || []).length < appar.total) list.appendChild(mk("p", "hint", "Les 100 appareils les plus récents sont affichés."));
+}
+// Un nouvel appareil arrive pendant que tu as l'appli ouverte : petite notification
+setInterval(() => {
+  if (!session || document.hidden || $("app").hidden) return;
+  loadAppareils().then(() => {
+    if (appar) {
+      if (apparKnown !== null && appar.non_vus > apparKnown) toast(appar.non_vus === 1 ? "Nouvel appareil sur Codeli !" : appar.non_vus + " nouveaux appareils sur Codeli !");
+      apparKnown = appar.non_vus;
+    }
+    renderViews(); if (view === "appareils") renderAppareils();
+  }).catch(() => {});
+}, 60000);
+
+
+/* ---------- Message à tout le monde ---------- */
+async function loadBroadcasts() {
+  try {
+    const r = await bossRpc("boss_diffusion_list");
+    if (r.ok) { bcList = r.messages || []; bcState = "ok"; }
+    else { bcList = []; bcState = r.error === "forbidden" ? "forbidden" : r.error === "noserver" ? "noserver" : "error"; }
+  } catch (err) { if (/expirée/.test(err.message)) throw err; bcState = "error"; }
+}
+const bcErr = (c) => c === "noserver" ? "lance d'abord codeli_diffusion.sql dans Supabase" : c === "forbidden" ? "ton e-mail n'est pas dans codeli_boss_emails" : c === "empty" ? "message vide" : c === "too_long" ? "message trop long (1000 caractères max)" : "erreur " + c;
+async function sendBroadcast() {
+  if (bcBusy) return;
+  const text = bcDraft.trim(); if (!text) { toast("Écris ton message avant d'envoyer."); bcAsk = false; render(); return; }
+  bcBusy = true;
+  try {
+    const r = await bossRpc("boss_diffusion_send", { p_body: text });
+    if (!r.ok) { toast("Envoi impossible : " + bcErr(r.error) + "."); return; }
+    bcDraft = ""; bcAsk = false; await loadBroadcasts(); render();
+    toast("Message envoyé à tout le monde.");
+  } catch (err) { toast(err.message); if (/expirée/.test(err.message)) $("logout").click(); }
+  finally { bcBusy = false; }
+}
+async function retireBroadcast(m) {
+  try {
+    const r = await bossRpc("boss_diffusion_retire", { p_id: m.id });
+    if (!r.ok) { toast("Impossible : " + bcErr(r.error) + "."); return; }
+    m.actif = false; render(); toast("Message retiré : il ne s'affichera plus.");
+  } catch (err) { toast(err.message); if (/expirée/.test(err.message)) $("logout").click(); }
+}
+function buildBroadcast() {
+  const box = mk("section", "bc");
+  box.appendChild(mk("h2", "", "Message à tout le monde"));
+  box.appendChild(mk("p", "sub2", "Il s'affiche sur l'écran de tous les visiteurs (même sans compte) et reste dans la boîte de réception de chaque élève connecté."));
+  if (bcState !== "ok") { box.appendChild(mk("p", "hint", stateText(bcState).replace("codeli_suivi.sql", "codeli_diffusion.sql"))); return box; }
+  const ta = mk("textarea"); ta.maxLength = 1000; ta.value = bcDraft; ta.placeholder = "Écris ton message pour tout le monde…"; ta.setAttribute("aria-label", "Message à tout le monde");
+  ta.oninput = () => { bcDraft = ta.value; if (bcAsk) { bcAsk = false; render(); } };
+  const row = mk("div", "row");
+  row.appendChild(mk("span", "note", bcAsk ? "Il va être envoyé à tout le monde. Confirmer ?" : "Il reste affiché jusqu'à ce que tu le retires (30 jours max)."));
+  if (bcAsk) {
+    const no = mk("button", "btn ghost", "Annuler"); no.type = "button"; no.onclick = () => { bcAsk = false; render(); };
+    const yes = mk("button", "btn", "Oui, envoyer à tous"); yes.type = "button"; yes.disabled = bcBusy; yes.onclick = sendBroadcast;
+    row.append(no, yes);
+  } else {
+    const go = mk("button", "btn", "Envoyer à tous"); go.type = "button";
+    go.onclick = () => { if (!bcDraft.trim()) { toast("Écris ton message avant d'envoyer."); return; } bcAsk = true; render(); };
+    row.appendChild(go);
+  }
+  box.append(ta, row);
+  if (bcList.length) {
+    const l = mk("div", "bc-list");
+    bcList.slice(0, 8).forEach(m => {
+      const it = mk("div", "bc-item" + (m.actif ? "" : " off"));
+      it.appendChild(mk("p", "", m.body));
+      const sm = mk("small"); sm.appendChild(mk("span", "", (m.actif ? "Affiché" : "Retiré") + " · " + dateFr(m.at)));
+      if (m.actif) { const rb = mk("button", "btn ghost", "Retirer"); rb.type = "button"; rb.onclick = () => retireBroadcast(m); sm.appendChild(rb); }
+      it.appendChild(sm); l.appendChild(it);
+    });
+    box.appendChild(l);
+  }
+  return box;
 }
 
 /* ---------- Affichage ---------- */
@@ -583,6 +832,7 @@ function timeEl(v) { const x = document.createElement("time"); x.textContent = d
 function renderStudents() {
   const list = $("list"); list.textContent = "";
   if (openPseudo) return renderThread(list);
+  list.appendChild(buildBroadcast());
   $("hint").textContent = convs.length ? "Tu ne vois que le pseudo choisi par chaque élève." : "";
   if (!convs.length) {
     const p = document.createElement("p"); p.className = "empty";
@@ -633,6 +883,9 @@ function renderThread(list) {
   row.append(note, send); cp.append(ta, row); list.appendChild(cp);
 }
 function render() {
+  renderViews(); $("tabs").hidden = view !== "avis";
+  if (view === "suivi") return renderSuivi();
+  if (view === "appareils") return renderAppareils();
   renderTabs();
   if (tab === "eleves") { $("total").textContent = all.length ? all.length + (all.length > 1 ? " messages reçus" : " message reçu") : ""; renderStudents(); return; }
   $("total").textContent = all.length ? all.length + (all.length > 1 ? " messages reçus" : " message reçu") : "";
@@ -657,7 +910,7 @@ $("refresh").onclick = refresh;
 async function start() {
   $("login").hidden = true; $("app").hidden = false;
   $("hint").textContent = "Chargement…";
-  try { await load(); render(); }
+  try { await load(); if (appar) apparKnown = appar.non_vus; render(); if (view === "appareils") markDevicesSeen(); }
   catch (err) {
     $("logout").click();
     const m = $("login-msg"); m.className = "msg ko";
@@ -667,7 +920,7 @@ async function start() {
 // Les nouvelles réponses d'élèves apparaissent toutes seules (sans toucher à ce que tu es en train d'écrire)
 setInterval(() => {
   if (!session || document.hidden || $("app").hidden) return;
-  loadConvs().then(() => { if (tab === "eleves" && !openPseudo) render(); else renderTabs(); }).catch(() => {});
+  loadConvs().then(() => { if (tab === "eleves" && !openPseudo && !(document.activeElement && document.activeElement.tagName === "TEXTAREA")) render(); else renderTabs(); }).catch(() => {});
 }, 60000);
 if (session) start();
 </script>
