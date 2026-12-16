@@ -669,17 +669,7 @@ function renderAppareils() {
   });
   if ((appar.liste || []).length < appar.total) list.appendChild(mk("p", "hint", "Les 100 appareils les plus récents sont affichés."));
 }
-// Un nouvel appareil arrive pendant que tu as l'appli ouverte : petite notification
-setInterval(() => {
-  if (!session || document.hidden || $("app").hidden) return;
-  loadAppareils().then(loadCodes).then(loadVisiteurs).then(() => {
-    if (appar) {
-      if (apparKnown !== null && appar.non_vus > apparKnown) toast(appar.non_vus === 1 ? "Nouvel appareil sur Codeli !" : appar.non_vus + " nouveaux appareils sur Codeli !");
-      apparKnown = appar.non_vus;
-    }
-    renderViews(); if (view === "appareils") renderAppareils();
-  }).catch(() => {});
-}, 60000);
+
 
 
 /* ---------- Codes uniques ---------- */
@@ -1091,11 +1081,29 @@ async function start() {
     m.textContent = /401|403|Lecture impossible/.test(err.message) ? err.message + " Vérifie la règle de lecture dans « Première utilisation »." : err.message;
   }
 }
-// Les nouvelles réponses d'élèves apparaissent toutes seules (sans toucher à ce que tu es en train d'écrire)
-setInterval(() => {
-  if (!session || document.hidden || $("app").hidden) return;
-  loadConvs().then(() => { if (view === "avis" && tab === "eleves" && !openPseudo && !(document.activeElement && /TEXTAREA|INPUT/.test(document.activeElement.tagName))) render(); else renderTabs(); }).catch(() => {});
-}, 60000);
+// Tout se met à jour seul : toutes les 15 s, au retour dans l'appli et au retour du réseau
+let majEnCours = false;
+const enSaisie = () => !!(document.activeElement && /TEXTAREA|INPUT|SELECT/.test(document.activeElement.tagName));
+async function majAuto() {
+  if (majEnCours || !session || document.hidden || $("app").hidden) return;
+  majEnCours = true;
+  try {
+    await load();
+    if (appar) {
+      if (apparKnown !== null && appar.non_vus > apparKnown) toast(appar.non_vus === 1 ? "Nouvel appareil sur Codeli !" : appar.non_vus + " nouveaux appareils sur Codeli !");
+      apparKnown = appar.non_vus;
+    }
+    if (enSaisie()) { renderViews(); if (view === "avis") renderTabs(); }   // on ne coupe pas ce que tu écris
+    else {
+      const m = $("main"), y = m.scrollTop, enBas = openPseudo && m.scrollHeight - y - m.clientHeight < 40;
+      render(); m.scrollTop = enBas ? m.scrollHeight : y;
+    }
+  } catch (err) { if (/expirée/.test(err.message)) $("logout").click(); }   // sans réseau : on réessaiera
+  finally { majEnCours = false; }
+}
+setInterval(majAuto, 15000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) majAuto(); });
+window.addEventListener("online", majAuto);
 if (session) start();
 </script>
 <script>
