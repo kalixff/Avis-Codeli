@@ -594,7 +594,7 @@ function renderSuivi() {
   ss.value = sortBy; ss.onchange = () => { sortBy = ss.value; fill(); };
   const ex = mk("button", "icon-btn", "CSV"); ex.type = "button"; ex.title = "Exporter la liste des élèves"; ex.onclick = exportCsv;
   tools.append(sq, ss, ex); list.appendChild(tools);
-  if (!suivi.length && !visitors.length) {
+  if (!suivi.length && !visitors.length && !(appar && appar.total)) {
     const p = mk("p", "empty"); p.append(mk("b", "", "Aucun élève suivi"), "Chaque élève connecté apparaîtra ici dès qu'il aura ouvert Codeli."); list.appendChild(p); return;
   }
   const cards = mk("div"); const fill = () => { cards.textContent = ""; const rows = suiviView(); if (!rows.length) cards.appendChild(mk("p", "empty", "Aucun élève ne correspond.")); rows.forEach(st => {
@@ -623,7 +623,14 @@ function renderSuivi() {
     cards.appendChild(c);
   }); }; fill(); list.appendChild(cards);
 }
+function ficheAppareil(d) {
+  const code = codeOf(d.pseudo, d.id), vu = d.last_seen || d.first_seen;
+  return (d.pseudo && suivi.find(x => x.pseudo === d.pseudo))
+    || visitors.find(v => code && codeOf(v.pseudo) === code)
+    || { pseudo: d.pseudo || code.toLowerCase(), visitor: !d.pseudo, progress: null, last_seen: vu, vip: false, appareils: 1, label: d.label };
+}
 function renderAppareils() {
+  if (fiche) return renderFiche();
   const list = $("list"); list.textContent = "";
   $("total").textContent = appar ? appar.total + (appar.total > 1 ? " appareils" : " appareil") : "";
   if (apparState !== "ok" || !appar) {
@@ -644,6 +651,9 @@ function renderAppareils() {
     if (d.pseudo) id.appendChild(mk("span", "pseudo-tag", "@" + d.pseudo));
     const dct = codeTag(codeOf(d.pseudo, d.id)); if (dct) id.appendChild(dct);
     r.appendChild(id);
+    r.style.cursor = "pointer"; r.tabIndex = 0; r.setAttribute("role", "button");
+    r.onclick = () => { fiche = ficheAppareil(d); render(); $("main").scrollTop = 0; };
+    r.onkeydown = e => { if (e.key === "Enter" && e.target === r) r.onclick(); };
     if (apparFresh.has(d.id)) r.appendChild(mk("span", "newtag", "Nouveau"));
     list.appendChild(r);
   });
@@ -688,7 +698,12 @@ function globalPct(st) {
 }
 function suiviView() {
   const s = suiviQ.trim().toLowerCase().replace(/^@/, "");
-  const a = suivi.concat(visitors).filter(x => !s || x.pseudo.includes(s) || codeOf(x.pseudo).toLowerCase().includes(s));
+  // Pendant une recherche, on cherche aussi parmi les appareils sans compte (même sans leçon commencée)
+  const connus = new Set(suivi.concat(visitors).map(x => codeOf(x.pseudo)));
+  const autres = !s ? [] : ((appar && appar.liste) || []).filter(d => { const c = codeOf(d.pseudo, d.id); return c && !d.pseudo && !connus.has(c); })
+    .map(d => { const c = codeOf(null, d.id), p = c.toLowerCase(); codes["p:" + p] = c;
+      return { pseudo: p, visitor: true, progress: null, last_seen: d.last_seen || d.first_seen, vip: false, appareils: 1, label: d.label }; });
+  const a = suivi.concat(visitors, autres).filter(x => !s || x.pseudo.includes(s) || codeOf(x.pseudo).toLowerCase().includes(s));
   if (sortBy === "progress") a.sort((x, y) => globalPct(y) - globalPct(x));
   else if (sortBy === "az") a.sort((x, y) => x.pseudo.localeCompare(y.pseudo));
   else a.sort((x, y) => new Date(y.last_seen || 0) - new Date(x.last_seen || 0));
@@ -713,7 +728,7 @@ async function loadVisiteurs() {
 }
 function renderFiche() {
   const st = fiche, list = $("list"); list.textContent = ""; $("total").textContent = ""; $("hint").textContent = "";
-  const head = mk("div", "thread-head"), back = mk("button", "icon-btn", "← Élèves"); back.type = "button"; back.onclick = () => { fiche = null; render(); };
+  const head = mk("div", "thread-head"), back = mk("button", "icon-btn", view === "appareils" ? "← Visiteurs" : "← Élèves"); back.type = "button"; back.onclick = () => { fiche = null; render(); };
   head.append(back, mk("h2", "", st.visitor ? "Visiteur sans compte" : "@" + st.pseudo));
   const ct = codeTag(codeOf(st.pseudo)); if (ct) head.appendChild(ct); list.appendChild(head);
   const g = mk("div", "stats");
@@ -739,7 +754,17 @@ function renderFiche() {
 
 /* ---------- Résumé ---------- */
 function goTo(v, t) { fiche = null; view = v; store.set("view", v); if (t) { tab = t; store.set("tab", t); } picking = null; replying = null; openPseudo = null; render(); $("main").scrollTop = 0; if (v === "appareils") markDevicesSeen(); }
+// Lignes « À faire » déjà consultées : elles restent cachées jusqu'à ce qu'il y ait du nouveau
+const cleAvis = r => String(r.id != null ? r.id : r.created_at + "|" + r.message);
+const cleConv = c => c.pseudo + "|" + c.last_at;
+function aVoir(nom, cles, label, fn) {
+  const vus = new Set(store.get("vus:" + nom) || []);
+  return [cles.filter(k => !vus.has(k)).length, label, () => { store.set("vus:" + nom, cles); fn(); }];
+}
+const sansReponse = id => all.filter(r => kind(r) === id && !r.reponse).map(cleAvis);
+const nonVus = id => { const vus = new Set(store.get("vus:cat:" + id) || []); return sansReponse(id).filter(k => !vus.has(k)); };
 function renderResume() {
+  const autres = TABS.filter(t => t.id !== "bug");
   const list = $("list"); list.textContent = ""; $("total").textContent = "";
   $("hint").textContent = "Vue d'ensemble de Codeli et ce qui attend ta réponse.";
   const vip = suivi.filter(x => x.vip).length;
@@ -749,9 +774,9 @@ function renderResume() {
   list.appendChild(g);
   const box = mk("section", "bc"); box.appendChild(mk("h2", "", "À faire")); box.appendChild(mk("p", "sub2", "Touche une ligne pour y aller."));
   const todo = [
-    [all.filter(r => kind(r) === "bug" && !r.reponse).length, "bug(s) sans réponse", () => goTo("avis", "bug")],
-    [all.filter(r => kind(r) !== "bug" && !r.reponse).length, "autre(s) avis sans réponse", () => goTo("avis", "suggestion")],
-    [convs.reduce((a, c) => a + (c.unread || 0), 0), "message(s) d'élèves non lu(s)", () => goTo("avis", "eleves")],
+    [nonVus("bug").length, "bug(s) sans réponse", () => goTo("avis", "bug")],
+    [autres.reduce((n, t) => n + nonVus(t.id).length, 0), "autre(s) avis sans réponse", () => goTo("avis", (autres.find(t => nonVus(t.id).length) || autres[0]).id)],
+    aVoir("messages", convs.filter(c => c.unread > 0).map(cleConv), "conversation(s) avec des messages non lus", () => goTo("avis", "eleves")),
     [appar ? appar.non_vus : 0, "nouvel(s) appareil(s) à découvrir", () => goTo("appareils")]
   ].filter(x => x[0] > 0);
   if (!todo.length) box.appendChild(mk("p", "hint", "Tout est à jour ✓"));
@@ -1015,6 +1040,7 @@ function render() {
   if (tab === "eleves") { $("total").textContent = all.length ? all.length + (all.length > 1 ? " messages reçus" : " message reçu") : ""; renderStudents(); return; }
   $("total").textContent = all.length ? all.length + (all.length > 1 ? " messages reçus" : " message reçu") : "";
   const t = TABS.find(x => x.id === tab), rows = all.filter(r => kind(r) === tab);
+  store.set("vus:cat:" + tab, sansReponse(tab));
   $("hint").textContent = rows.length ? "Avis laissés par les visiteurs, du plus récent au plus ancien. « Répondre » écrit à la personne, la pastille de couleur change la catégorie." : "";
   const list = $("list"); list.textContent = "";
   if (!rows.length) {
