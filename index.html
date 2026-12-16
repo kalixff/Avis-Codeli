@@ -364,13 +364,18 @@ async function authCall(grant, body) {
     body: JSON.stringify(body)
   });
   const j = await r.json().catch(() => ({}));
+  if (!r.ok && grant === "refresh_token" && (r.status === 400 || r.status === 401)) throw new Error("Session expirée : reconnecte-toi.");
   if (!r.ok) throw new Error(j.error_description || j.msg || j.message || "Connexion refusée.");
   session = { access: j.access_token, refresh: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000 - 30000 };
   store.set("session", session);
 }
+let renouvellement = null;
 async function token() {
   if (!session) throw new Error("Session absente.");
-  if (Date.now() > session.exp) await authCall("refresh_token", { refresh_token: session.refresh });
+  if (Date.now() > session.exp) {
+    renouvellement = renouvellement || authCall("refresh_token", { refresh_token: session.refresh }).finally(() => { renouvellement = null; });
+    await renouvellement;
+  }
   return session.access;
 }
 $("login-form").onsubmit = async (e) => {
@@ -453,6 +458,7 @@ async function load() {
   await loadConvs();
   await Promise.all([loadSuivi(), loadAppareils(), loadBroadcasts()]);
   await loadCodes(); await loadVisiteurs();
+  if (fiche) fiche = suivi.concat(visitors).find(x => x.pseudo === fiche.pseudo) || fiche;
   if (openPseudo) { try { await loadThread(openPseudo); } catch {} }
 }
 function kind(row) {
@@ -1035,7 +1041,16 @@ function renderThread(list) {
   send.onclick = () => sendThread(ta.value);
   row.append(note, send); cp.append(ta, row); list.appendChild(cp);
 }
+// Bouton « retour » du téléphone : ferme la fiche ou la conversation, puis revient au Résumé
+const aLaRacine = () => !fiche && !openPseudo && view === "resume";
+function gardeRetour() { if (!aLaRacine() && !(history.state && history.state.garde)) history.pushState({ garde: true }, ""); }
+window.addEventListener("popstate", () => {
+  if ($("app").hidden || aLaRacine()) { history.back(); return; }
+  if (fiche) fiche = null; else if (openPseudo) openPseudo = null; else { view = "resume"; store.set("view", view); }
+  render();
+});
 function render() {
+  gardeRetour();
   renderViews(); $("tabs").hidden = view !== "avis";
   if (view === "resume") return renderResume();
   if (view === "suivi") return renderSuivi();
@@ -1067,6 +1082,10 @@ async function start() {
   $("hint").textContent = "Chargement…";
   try { await load(); if (appar) apparKnown = appar.non_vus; render(); if (view === "appareils") markDevicesSeen(); }
   catch (err) {
+    if (!/expirée|absente|code 40[13]/.test(err.message)) {   // réseau ou serveur : on garde la session
+      $("hint").textContent = "Impossible de joindre le serveur. Vérifie ta connexion puis touche le bouton d'actualisation.";
+      return;
+    }
     $("logout").click();
     const m = $("login-msg"); m.className = "msg ko";
     m.textContent = /401|403|Lecture impossible/.test(err.message) ? err.message + " Vérifie la règle de lecture dans « Première utilisation »." : err.message;
@@ -1075,7 +1094,7 @@ async function start() {
 // Les nouvelles réponses d'élèves apparaissent toutes seules (sans toucher à ce que tu es en train d'écrire)
 setInterval(() => {
   if (!session || document.hidden || $("app").hidden) return;
-  loadConvs().then(() => { if (tab === "eleves" && !openPseudo && !(document.activeElement && document.activeElement.tagName === "TEXTAREA")) render(); else renderTabs(); }).catch(() => {});
+  loadConvs().then(() => { if (view === "avis" && tab === "eleves" && !openPseudo && !(document.activeElement && /TEXTAREA|INPUT/.test(document.activeElement.tagName))) render(); else renderTabs(); }).catch(() => {});
 }, 60000);
 if (session) start();
 </script>
