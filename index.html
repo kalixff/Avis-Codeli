@@ -649,7 +649,7 @@ function renderAppareils() {
   }
   $("hint").textContent = "Chaque appareil n'est compté qu'une fois, même s'il revient. Vider les données du navigateur ou changer de navigateur compte comme un nouvel appareil.";
   const g = mk("div", "stats");
-  [[appar.total, "appareils au total"], [appar.avec_compte, "avec un compte"], [appar.nouveaux_24h, "nouveaux (24 h)"], [appar.actifs_24h, "actifs (24 h)"]].forEach(([n, l]) => {
+  [[appar.total, "appareils au total"], [appar.avec_compte, "avec un compte"], [appar.nouveaux_24h, "nouveaux (24 h)"], [appar.actifs_5min ?? "–", "actifs (5 min)"]].forEach(([n, l]) => {
     const s = mk("div", "stat"); s.append(mk("b", "", n), mk("span", "", l)); g.appendChild(s);
   });
   list.appendChild(g);
