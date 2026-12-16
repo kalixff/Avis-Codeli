@@ -222,6 +222,15 @@ nav.tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margi
 .bc-item small { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 5px; color: var(--muted); font-size: 0.74rem; }
 .bc-item.off { opacity: .6; }
 .bc-item .btn { padding: 4px 10px; font-size: 0.78rem; }
+
+.codetag{display:inline-block;margin-top:3px;border:1px dashed var(--line);background:var(--surface-2);color:var(--muted);border-radius:8px;padding:1px 8px;font:600 .74rem ui-monospace,Menlo,monospace;letter-spacing:.04em;cursor:pointer}
+span.codetag{cursor:inherit}
+.tools{display:flex;gap:8px;margin:0 0 12px}
+.tools input,.tools select{min-width:0;border:1px solid var(--line);border-radius:11px;padding:9px 10px;background:var(--surface-2);color:var(--ink)}
+.tools input{flex:1}
+.todo{width:100%;text-align:left;cursor:pointer}
+.todo b{font-family:var(--font-display);font-size:1.3rem;min-width:2ch}
+.todo span{flex:1}
 </style>
 </head>
 <body>
@@ -273,6 +282,8 @@ grant execute on function public.mes_reponses(text) to anon, authenticated;</pre
 values ('ton@email.com') on conflict do nothing;</pre>
       <p>6. Pour les onglets <b>Suivi</b> (progression par pseudo, VIP) et <b>Appareils</b> (nombre de visiteurs), lance une fois le fichier <b>codeli_suivi.sql</b> dans le SQL Editor.</p>
       <p>7. Pour écrire à tout le monde depuis l'onglet Élèves, lance une fois le fichier <b>codeli_diffusion.sql</b>.</p>
+      <p>8. Pour les <b>codes uniques</b> des élèves et des appareils, lance une fois le fichier <b>codeli_codes.sql</b>.</p>
+      <p>9. Pour suivre aussi les <b>visiteurs sans compte</b> dès qu'ils ont commencé une leçon, lance ensuite <b>codeli_visiteurs.sql</b> (après codeli_codes.sql).</p>
       <p>Les visiteurs du site peuvent toujours envoyer un avis, mais seul ton compte peut les lire et les modifier. Chaque visiteur ne peut lire que les réponses qui lui sont destinées.</p>
     </details>
   </form>
@@ -319,7 +330,7 @@ const TABS = [
   { id: "compliment", label: "Compliments", one: "Compliment", color: "var(--compliment)", empty: "Aucun compliment pour l'instant." },
   { id: "autre", label: "Autres", one: "Autre", color: "var(--autre)", empty: "Aucun autre message pour l'instant." }
 ];
-const TAB_ELEVES = { id: "eleves", label: "Élèves", color: "var(--accent)" };
+const TAB_ELEVES = { id: "eleves", label: "Messages", color: "var(--accent)" };
 const ICON_CHEVRON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
 const ICON_COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>';
 const ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -338,10 +349,12 @@ let replying = null;                   // message auquel on est en train de rép
 let draft = "";                        // brouillon de la réponse
 let convs = [], convsState = "ok";     // conversations avec les élèves ; convsState : ok | noserver | forbidden | error
 let openPseudo = null, thread = [], tdraft = "", threadBusy = false;
-let view = store.get("view") || "avis";        // avis | suivi | appareils
+let view = store.get("view") || "resume";        // resume | avis | suivi | appareils
 let bcList = [], bcState = "ok", bcDraft = "", bcAsk = false, bcBusy = false;   // messages à tout le monde
 let suivi = [], suiviState = "ok";             // progression des élèves
 let appar = null, apparState = "ok", apparKnown = null, apparFresh = new Set();   // appareils
+let visitors = [], fiche = null;
+let codes = {}, codesState = "ok", suiviQ = "", sortBy = "recent";   // codes uniques des élèves / appareils
 
 /* ---------- Connexion ---------- */
 async function authCall(grant, body) {
@@ -439,6 +452,7 @@ async function load() {
   all = rows;
   await loadConvs();
   await Promise.all([loadSuivi(), loadAppareils(), loadBroadcasts()]);
+  await loadCodes(); await loadVisiteurs();
   if (openPseudo) { try { await loadThread(openPseudo); } catch {} }
 }
 function kind(row) {
@@ -530,10 +544,10 @@ async function loadAppareils() {
 }
 function renderViews() {
   const box = $("views"); box.textContent = "";
-  [["avis", "Avis"], ["suivi", "Suivi"], ["appareils", "Appareils"]].forEach(([id, label]) => {
+  [["resume", "Résumé"], ["avis", "Avis"], ["suivi", "Élèves"], ["appareils", "Visiteurs"]].forEach(([id, label]) => {
     const b = mk("button", "", label); b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", String(view === id));
     if (id === "appareils" && appar && appar.non_vus > 0) b.appendChild(mk("span", "badge", appar.non_vus));
-    b.onclick = () => { view = id; store.set("view", id); picking = null; replying = null; render(); $("main").scrollTop = 0; if (id === "appareils") markDevicesSeen(); };
+    b.onclick = () => { fiche = null; view = id; store.set("view", id); picking = null; replying = null; render(); $("main").scrollTop = 0; if (id === "appareils") markDevicesSeen(); };
     box.appendChild(b);
   });
 }
@@ -552,9 +566,10 @@ async function toggleVip(st) {
   } catch (err) { toast(err.message); if (/expirée/.test(err.message)) $("logout").click(); }
 }
 function renderSuivi() {
+  if (fiche) return renderFiche();
   const list = $("list"); list.textContent = "";
   $("total").textContent = suivi.length ? suivi.length + (suivi.length > 1 ? " élèves suivis" : " élève suivi") : "";
-  $("hint").textContent = suiviState === "ok" ? "Tu ne vois que le pseudo et la progression. La progression se met à jour quand l'élève ouvre Codeli." : "";
+  $("hint").textContent = suiviState === "ok" ? "Chaque élève a un code unique (ex. CDL-48291736), attribué automatiquement et jamais réutilisé. La progression se met à jour quand l'élève ouvre Codeli." + (codesState === "noserver" ? " Pour activer les codes, lance codeli_codes.sql dans Supabase." : "") : "";
   if (suiviState !== "ok") {
     const p = mk("p", "empty"); p.append(mk("b", "", "Suivi indisponible"), stateText(suiviState)); list.appendChild(p); return;
   }
@@ -571,17 +586,27 @@ function renderSuivi() {
     await toggleVip(row); if (row.vip) { suivi.push(row); render(); }
   };
   add.append(inp, go); list.appendChild(add);
-  if (!suivi.length) {
+  const tools = mk("div", "tools");
+  const sq = mk("input"); sq.type = "search"; sq.placeholder = "Chercher un pseudo ou un code"; sq.value = suiviQ; sq.autocomplete = "off"; sq.setAttribute("aria-label", "Chercher un élève");
+  sq.oninput = () => { suiviQ = sq.value; fill(); };
+  const ss = mk("select"); ss.setAttribute("aria-label", "Trier");
+  [["recent", "Vus récemment"], ["progress", "Plus avancés"], ["az", "A → Z"]].forEach(([v, l]) => { const o = mk("option", "", l); o.value = v; ss.appendChild(o); });
+  ss.value = sortBy; ss.onchange = () => { sortBy = ss.value; fill(); };
+  const ex = mk("button", "icon-btn", "CSV"); ex.type = "button"; ex.title = "Exporter la liste des élèves"; ex.onclick = exportCsv;
+  tools.append(sq, ss, ex); list.appendChild(tools);
+  if (!suivi.length && !visitors.length) {
     const p = mk("p", "empty"); p.append(mk("b", "", "Aucun élève suivi"), "Chaque élève connecté apparaîtra ici dès qu'il aura ouvert Codeli."); list.appendChild(p); return;
   }
-  suivi.forEach(st => {
+  const cards = mk("div"); const fill = () => { cards.textContent = ""; const rows = suiviView(); if (!rows.length) cards.appendChild(mk("p", "empty", "Aucun élève ne correspond.")); rows.forEach(st => {
     const c = mk("article", "stu"); c.style.setProperty("--c", "var(--accent)");
     const head = mk("div", "stu-head");
     const av = mk("span", "avatar", st.pseudo.charAt(0).toUpperCase()); av.setAttribute("aria-hidden", "true");
-    const id = mk("div", "id"); id.append(mk("span", "name", "@" + st.pseudo));
+    const id = mk("div", "id"); id.append(mk("span", "name", st.visitor ? "Visiteur" : "@" + st.pseudo)); const ct = codeTag(codeOf(st.pseudo)); if (ct) id.appendChild(ct);
     const tm = mk("time", "", st.last_seen ? "Vu " + dateFr(st.last_seen) : "Pas encore vu"); if (st.last_seen) tm.title = dateLong(st.last_seen); id.appendChild(tm);
     const vb = mk("button", "vipbtn", "VIP"); vb.type = "button"; vb.setAttribute("aria-pressed", String(!!st.vip)); vb.setAttribute("aria-label", st.vip ? "Retirer le statut VIP" : "Passer VIP");
     vb.onclick = () => toggleVip(st);
+    if (st.visitor) vb.hidden = true;
+    [av, id].forEach(e => { e.style.cursor = "pointer"; e.onclick = () => { fiche = st; render(); $("main").scrollTop = 0; }; });
     head.append(av, id, vb); c.appendChild(head);
     const pr = st.progress || {};
     const ids = Object.keys(COURSES).filter(k => pr[k] && (pr[k].d > 0 || pr[k].c > 1));
@@ -595,8 +620,8 @@ function renderSuivi() {
       if (o.c) row.appendChild(mk("small", "", "En cours : " + o.c + (o.ct ? ". " + o.ct : "")));
       c.appendChild(row);
     });
-    list.appendChild(c);
-  });
+    cards.appendChild(c);
+  }); }; fill(); list.appendChild(cards);
 }
 function renderAppareils() {
   const list = $("list"); list.textContent = "";
@@ -617,6 +642,7 @@ function renderAppareils() {
     id.appendChild(mk("span", "name", d.label || "Appareil inconnu"));
     id.appendChild(mk("small", "", "Arrivé " + dateFr(d.first_seen) + " · " + d.visits + (d.visits > 1 ? " visites" : " visite")));
     if (d.pseudo) id.appendChild(mk("span", "pseudo-tag", "@" + d.pseudo));
+    const dct = codeTag(codeOf(d.pseudo, d.id)); if (dct) id.appendChild(dct);
     r.appendChild(id);
     if (apparFresh.has(d.id)) r.appendChild(mk("span", "newtag", "Nouveau"));
     list.appendChild(r);
@@ -626,7 +652,7 @@ function renderAppareils() {
 // Un nouvel appareil arrive pendant que tu as l'appli ouverte : petite notification
 setInterval(() => {
   if (!session || document.hidden || $("app").hidden) return;
-  loadAppareils().then(() => {
+  loadAppareils().then(loadCodes).then(() => {
     if (appar) {
       if (apparKnown !== null && appar.non_vus > apparKnown) toast(appar.non_vus === 1 ? "Nouvel appareil sur Codeli !" : appar.non_vus + " nouveaux appareils sur Codeli !");
       apparKnown = appar.non_vus;
@@ -635,6 +661,103 @@ setInterval(() => {
   }).catch(() => {});
 }, 60000);
 
+
+/* ---------- Codes uniques ---------- */
+async function loadCodes() {
+  try {
+    const liens = [];
+    ((appar && appar.liste) || []).forEach(d => liens.push({ d: String(d.id), p: d.pseudo || null }));
+    suivi.forEach(x => liens.push({ d: null, p: x.pseudo }));
+    if (!liens.length) return;
+    const r = await bossRpc("boss_codes", { p_liens: liens });
+    if (r.ok) { Object.assign(codes, r.codes || {}); codesState = "ok"; }
+    else codesState = r.error === "noserver" ? "noserver" : "error";
+  } catch (err) { if (/expirée/.test(err.message)) throw err; codesState = "error"; }
+}
+const codeOf = (pseudo, devId) => (pseudo && codes["p:" + String(pseudo).toLowerCase()]) || (devId != null && codes["d:" + devId]) || "";
+function codeTag(c, plain) {
+  if (!c) return null;
+  const b = mk(plain ? "span" : "button", "codetag", c);
+  if (!plain) { b.type = "button"; b.title = "Copier le code"; b.onclick = async (e) => { e.stopPropagation(); try { await navigator.clipboard.writeText(c); toast("Code " + c + " copié."); } catch {} }; }
+  return b;
+}
+function globalPct(st) {
+  const p = st.progress || {}; let d = 0, t = 0;
+  Object.keys(COURSES).forEach(k => { if (p[k]) { d += p[k].d || 0; t += p[k].t || 0; } });
+  return t ? d / t : 0;
+}
+function suiviView() {
+  const s = suiviQ.trim().toLowerCase().replace(/^@/, "");
+  const a = suivi.concat(visitors).filter(x => !s || x.pseudo.includes(s) || codeOf(x.pseudo).toLowerCase().includes(s));
+  if (sortBy === "progress") a.sort((x, y) => globalPct(y) - globalPct(x));
+  else if (sortBy === "az") a.sort((x, y) => x.pseudo.localeCompare(y.pseudo));
+  else a.sort((x, y) => new Date(y.last_seen || 0) - new Date(x.last_seen || 0));
+  return a;
+}
+function exportCsv() {
+  const rows = [["code", "pseudo", "vip", "derniere_visite", "progression_pct", "appareils"]].concat(suivi.map(x => [codeOf(x.pseudo), x.pseudo, x.vip ? "oui" : "non", x.last_seen || "", Math.round(100 * globalPct(x)), x.appareils || 0]));
+  const csv = rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(",")).join("\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv" })); a.download = "codeli-eleves.csv"; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+/* ---------- Visiteurs sans compte + fiche ---------- */
+async function loadVisiteurs() {
+  try {
+    const r = await bossRpc("boss_visiteurs");
+    visitors = (r.ok ? r.visiteurs || [] : []).filter(v => v.code).map(v => {
+      const p = v.code.toLowerCase(); codes["p:" + p] = v.code;
+      return { pseudo: p, visitor: true, progress: v.progress, last_seen: v.last_seen, vip: false, appareils: 1, label: v.label };
+    });
+  } catch (err) { if (/expirée/.test(err.message)) throw err; visitors = []; }
+}
+function renderFiche() {
+  const st = fiche, list = $("list"); list.textContent = ""; $("total").textContent = ""; $("hint").textContent = "";
+  const head = mk("div", "thread-head"), back = mk("button", "icon-btn", "← Élèves"); back.type = "button"; back.onclick = () => { fiche = null; render(); };
+  head.append(back, mk("h2", "", st.visitor ? "Visiteur sans compte" : "@" + st.pseudo));
+  const ct = codeTag(codeOf(st.pseudo)); if (ct) head.appendChild(ct); list.appendChild(head);
+  const g = mk("div", "stats");
+  [[Math.round(100 * globalPct(st)) + " %", "progression globale"], [st.last_seen ? dateFr(st.last_seen) : "–", "dernière visite"],
+   [st.visitor ? "Visiteur" : st.vip ? "VIP" : "Élève", "statut"], [st.visitor ? (st.label || "–") : (st.appareils || 0), st.visitor ? "appareil" : "appareil(s)"]]
+    .forEach(([n, l]) => { const s = mk("div", "stat"); s.append(mk("b", "", n), mk("span", "", l)); g.appendChild(s); });
+  list.appendChild(g);
+  const pr = st.progress || {};
+  Object.keys(COURSES).forEach(k => {
+    const o = pr[k] || { d: 0, t: 0 }, pct = o.t ? Math.round(100 * o.d / o.t) : 0;
+    const c = mk("div", "stu"), row = mk("div", "crs-row"); row.append(mk("span", "", COURSES[k]), mk("span", "", o.t ? o.d + " / " + o.t + " leçons · " + pct + " %" : "Pas commencé"));
+    const bar = mk("div", "bar"), fill = mk("i"); fill.style.width = pct + "%"; bar.appendChild(fill); c.append(row, bar);
+    if (o.c) c.appendChild(mk("small", "", "En cours : leçon " + o.c + (o.ct ? ". " + o.ct : "")));
+    list.appendChild(c);
+  });
+  if (!st.visitor) {
+    const row = mk("div", "tools");
+    const w = mk("button", "btn", "Écrire à @" + st.pseudo); w.type = "button"; w.onclick = () => { fiche = null; view = "avis"; store.set("view", "avis"); openThread(st.pseudo); };
+    const v = mk("button", "btn ghost", st.vip ? "Retirer VIP" : "Passer VIP"); v.type = "button"; v.onclick = async () => { await toggleVip(st); render(); };
+    row.append(w, v); list.appendChild(row);
+  }
+}
+
+/* ---------- Résumé ---------- */
+function goTo(v, t) { fiche = null; view = v; store.set("view", v); if (t) { tab = t; store.set("tab", t); } picking = null; replying = null; openPseudo = null; render(); $("main").scrollTop = 0; if (v === "appareils") markDevicesSeen(); }
+function renderResume() {
+  const list = $("list"); list.textContent = ""; $("total").textContent = "";
+  $("hint").textContent = "Vue d'ensemble de Codeli et ce qui attend ta réponse.";
+  const vip = suivi.filter(x => x.vip).length;
+  const moy = suivi.length ? Math.round(100 * suivi.reduce((a, x) => a + globalPct(x), 0) / suivi.length) : 0;
+  const g = mk("div", "stats");
+  [[appar ? appar.total : "–", "visiteurs (appareils)"], [suivi.length, "élèves avec un code"], [moy + " %", "progression moyenne"], [vip, "élèves VIP"]].forEach(([n, l]) => { const s = mk("div", "stat"); s.append(mk("b", "", n), mk("span", "", l)); g.appendChild(s); });
+  list.appendChild(g);
+  const box = mk("section", "bc"); box.appendChild(mk("h2", "", "À faire")); box.appendChild(mk("p", "sub2", "Touche une ligne pour y aller."));
+  const todo = [
+    [all.filter(r => kind(r) === "bug" && !r.reponse).length, "bug(s) sans réponse", () => goTo("avis", "bug")],
+    [all.filter(r => kind(r) !== "bug" && !r.reponse).length, "autre(s) avis sans réponse", () => goTo("avis", "suggestion")],
+    [convs.reduce((a, c) => a + (c.unread || 0), 0), "message(s) d'élèves non lu(s)", () => goTo("avis", "eleves")],
+    [appar ? appar.non_vus : 0, "nouvel(s) appareil(s) à découvrir", () => goTo("appareils")]
+  ].filter(x => x[0] > 0);
+  if (!todo.length) box.appendChild(mk("p", "hint", "Tout est à jour ✓"));
+  todo.forEach(([n, l, fn]) => { const b = mk("button", "dev todo"); b.type = "button"; b.append(mk("b", "", n), mk("span", "", l)); b.onclick = fn; box.appendChild(b); });
+  list.appendChild(box);
+}
 
 /* ---------- Message à tout le monde ---------- */
 async function loadBroadcasts() {
@@ -747,7 +870,7 @@ function buildCard(r, t) {
   time.textContent = dateFr(r.created_at); time.title = dateLong(r.created_at);
   if (r.created_at) time.dateTime = r.created_at;
   id.append(name, time);
-  if (contact && r.pseudo) { const ps = document.createElement("span"); ps.className = "pseudo-tag"; ps.textContent = "@" + r.pseudo; id.appendChild(ps); }
+  if (contact && r.pseudo) { const ps = document.createElement("span"); ps.className = "pseudo-tag"; ps.textContent = "@" + r.pseudo + (codeOf(r.pseudo) ? " · " + codeOf(r.pseudo) : ""); id.appendChild(ps); }
   who.append(av, id);
   if (contact) {
     const cp = document.createElement("button");
@@ -833,7 +956,7 @@ function renderStudents() {
   const list = $("list"); list.textContent = "";
   if (openPseudo) return renderThread(list);
   list.appendChild(buildBroadcast());
-  $("hint").textContent = convs.length ? "Tu ne vois que le pseudo choisi par chaque élève." : "";
+  $("hint").textContent = convs.length ? "Conversations avec les élèves : tu ne vois que leur pseudo et leur code. Pour écrire à tout le monde, utilise le cadre ci-dessous." : "";
   if (!convs.length) {
     const p = document.createElement("p"); p.className = "empty";
     const b = document.createElement("b");
@@ -850,6 +973,7 @@ function renderStudents() {
     const id = document.createElement("div"); id.className = "id";
     const nm = document.createElement("span"); nm.className = "name"; nm.textContent = "@" + c.pseudo;
     const ls = document.createElement("span"); ls.className = "last"; ls.textContent = (c.last_from === "boss" ? "Toi : " : "") + c.last_body;
+    const cct = codeTag(codeOf(c.pseudo), true); if (cct) { nm.append(" ", cct); }
     id.append(nm, ls); b.append(av, id, timeEl(c.last_at));
     if (c.unread) { const bd = document.createElement("span"); bd.className = "badge"; bd.textContent = c.unread; b.appendChild(bd); }
     b.onclick = () => openThread(c.pseudo);
@@ -862,7 +986,7 @@ function renderThread(list) {
   const back = document.createElement("button"); back.type = "button"; back.className = "icon-btn"; back.textContent = "← Élèves";
   back.onclick = () => { openPseudo = null; render(); };
   const h = document.createElement("h2"); h.textContent = "@" + openPseudo;
-  head.append(back, h); list.appendChild(head);
+  head.append(back, h); const tct = codeTag(codeOf(openPseudo)); if (tct) head.appendChild(tct); list.appendChild(head);
   const box = document.createElement("div"); box.className = "thread";
   thread.forEach(m => {
     const d = document.createElement("div"); d.className = "tmsg" + (m.who === "boss" ? " boss" : "");
@@ -884,13 +1008,14 @@ function renderThread(list) {
 }
 function render() {
   renderViews(); $("tabs").hidden = view !== "avis";
+  if (view === "resume") return renderResume();
   if (view === "suivi") return renderSuivi();
   if (view === "appareils") return renderAppareils();
   renderTabs();
   if (tab === "eleves") { $("total").textContent = all.length ? all.length + (all.length > 1 ? " messages reçus" : " message reçu") : ""; renderStudents(); return; }
   $("total").textContent = all.length ? all.length + (all.length > 1 ? " messages reçus" : " message reçu") : "";
   const t = TABS.find(x => x.id === tab), rows = all.filter(r => kind(r) === tab);
-  $("hint").textContent = rows.length ? (rows.length > 1 ? "Du plus récent au plus ancien." : "") : "";
+  $("hint").textContent = rows.length ? "Avis laissés par les visiteurs, du plus récent au plus ancien. « Répondre » écrit à la personne, la pastille de couleur change la catégorie." : "";
   const list = $("list"); list.textContent = "";
   if (!rows.length) {
     const p = document.createElement("p"); p.className = "empty";
