@@ -524,6 +524,10 @@ function toast(text, undo) {
 
 /* ---------- Suivi des élèves + appareils ---------- */
 const COURSES = { python: "Python", html: "HTML", js: "JavaScript", java: "Java", cpp: "C++" };
+// Tout nouveau cours envoyé par Codeli est affiché automatiquement, avec le nom qu'il envoie
+const AUTRES_NOMS = { gdscript: "GDScript", csharp: "C#", sql: "SQL", ts: "TypeScript", php: "PHP", kotlin: "Kotlin", cmd: "CMD", pwsh: "PowerShell" };
+const coursDe = pr => [...new Set(Object.keys(COURSES).concat(Object.keys(pr || {})))];
+const nomCours = (k, o) => (o && o.n) || COURSES[k] || AUTRES_NOMS[k] || k;
 const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const stateText = (st, what) => st === "noserver" ? "Lance une fois codeli_suivi.sql dans Supabase."
   : st === "forbidden" ? "Ton e-mail n'est pas encore dans la table codeli_boss_emails."
@@ -609,12 +613,12 @@ function renderSuivi() {
     [av, id].forEach(e => { e.style.cursor = "pointer"; e.onclick = () => { fiche = st; render(); $("main").scrollTop = 0; }; });
     head.append(av, id, vb); c.appendChild(head);
     const pr = st.progress || {};
-    const ids = Object.keys(COURSES).filter(k => pr[k] && (pr[k].d > 0 || pr[k].c > 1));
+    const ids = coursDe(pr).filter(k => pr[k] && (pr[k].d > 0 || pr[k].c > 1));
     if (!ids.length) c.appendChild(mk("p", "hint", st.progress ? "Aucune leçon terminée pour l'instant." : "Pas encore de progression."));
     ids.forEach(k => {
       const o = pr[k], pct = o.t ? Math.round(100 * o.d / o.t) : 0;
       const row = mk("div", "crs");
-      const top = mk("div", "crs-row"); top.append(mk("span", "", COURSES[k]), mk("span", "", o.d + " / " + o.t + " · " + pct + " %"));
+      const top = mk("div", "crs-row"); top.append(mk("span", "", nomCours(k, o)), mk("span", "", o.d + " / " + o.t + " · " + pct + " %"));
       const bar = mk("div", "bar"); const fill = mk("i"); fill.style.width = pct + "%"; bar.appendChild(fill);
       row.append(top, bar);
       if (o.c) row.appendChild(mk("small", "", "En cours : " + o.c + (o.ct ? ". " + o.ct : "")));
@@ -626,7 +630,7 @@ function renderSuivi() {
 function ficheAppareil(d) {
   const code = codeOf(d.pseudo, d.id), vu = d.last_seen || d.first_seen;
   return (d.pseudo && suivi.find(x => x.pseudo === d.pseudo))
-    || visitors.find(v => code && codeOf(v.pseudo) === code)
+    || visitors.find(v => v.id === String(d.id) || (code && codeOf(v.pseudo) === code))
     || { pseudo: d.pseudo || code.toLowerCase(), visitor: !d.pseudo, progress: null, last_seen: vu, vip: false, appareils: 1, label: d.label };
 }
 function renderAppareils() {
@@ -662,7 +666,7 @@ function renderAppareils() {
 // Un nouvel appareil arrive pendant que tu as l'appli ouverte : petite notification
 setInterval(() => {
   if (!session || document.hidden || $("app").hidden) return;
-  loadAppareils().then(loadCodes).then(() => {
+  loadAppareils().then(loadCodes).then(loadVisiteurs).then(() => {
     if (appar) {
       if (apparKnown !== null && appar.non_vus > apparKnown) toast(appar.non_vus === 1 ? "Nouvel appareil sur Codeli !" : appar.non_vus + " nouveaux appareils sur Codeli !");
       apparKnown = appar.non_vus;
@@ -693,7 +697,7 @@ function codeTag(c, plain) {
 }
 function globalPct(st) {
   const p = st.progress || {}; let d = 0, t = 0;
-  Object.keys(COURSES).forEach(k => { if (p[k]) { d += p[k].d || 0; t += p[k].t || 0; } });
+  coursDe(p).forEach(k => { if (p[k]) { d += p[k].d || 0; t += p[k].t || 0; } });
   return t ? d / t : 0;
 }
 function suiviView() {
@@ -721,8 +725,8 @@ async function loadVisiteurs() {
   try {
     const r = await bossRpc("boss_visiteurs");
     visitors = (r.ok ? r.visiteurs || [] : []).filter(v => v.code).map(v => {
-      const p = v.code.toLowerCase(); codes["p:" + p] = v.code;
-      return { pseudo: p, visitor: true, progress: v.progress, last_seen: v.last_seen, vip: false, appareils: 1, label: v.label };
+      const code = (v.id && codes["d:" + v.id]) || v.code, p = code.toLowerCase(); codes["p:" + p] = code;
+      return { id: v.id, pseudo: p, visitor: true, progress: v.progress, last_seen: v.last_seen, vip: false, appareils: 1, label: v.label };
     });
   } catch (err) { if (/expirée/.test(err.message)) throw err; visitors = []; }
 }
@@ -737,9 +741,9 @@ function renderFiche() {
     .forEach(([n, l]) => { const s = mk("div", "stat"); s.append(mk("b", "", n), mk("span", "", l)); g.appendChild(s); });
   list.appendChild(g);
   const pr = st.progress || {};
-  Object.keys(COURSES).forEach(k => {
+  coursDe(pr).forEach(k => {
     const o = pr[k] || { d: 0, t: 0 }, pct = o.t ? Math.round(100 * o.d / o.t) : 0;
-    const c = mk("div", "stu"), row = mk("div", "crs-row"); row.append(mk("span", "", COURSES[k]), mk("span", "", o.t ? o.d + " / " + o.t + " leçons · " + pct + " %" : "Pas commencé"));
+    const c = mk("div", "stu"), row = mk("div", "crs-row"); row.append(mk("span", "", nomCours(k, pr[k])), mk("span", "", o.t ? o.d + " / " + o.t + " leçons · " + pct + " %" : "Pas commencé"));
     const bar = mk("div", "bar"), fill = mk("i"); fill.style.width = pct + "%"; bar.appendChild(fill); c.append(row, bar);
     if (o.c) c.appendChild(mk("small", "", "En cours : leçon " + o.c + (o.ct ? ". " + o.ct : "")));
     list.appendChild(c);
